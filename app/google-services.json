@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1072502788417",
+    "project_id": "sahay-bc469",
+    "storage_bucket": "sahay-bc469.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1072502788417:android:cd72cf1056b104d57dd1c0",
+        "android_client_info": {
+          "package_name": "com.example.sahay"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAFSZPUpBdHGYj1mXnwpI28S3qMxtJzQEY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
