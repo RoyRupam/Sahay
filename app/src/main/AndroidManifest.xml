@@ -5,6 +5,7 @@
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:forceDarkAllowed="false"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -12,7 +13,13 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Sahay">
         <activity
-            android:name=".Login"
+            android:name=".auth.HelperRegistrationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".auth.CustomerRegistrationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".auth.LoginActivity"
             android:exported="false" />
         <activity
             android:name=".SplashActivity"
