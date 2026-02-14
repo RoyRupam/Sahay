@@ -1,5 +1,6 @@
 package com.example.sahay.auth;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -41,7 +42,8 @@ public class HelperRegistrationActivity extends AppCompatActivity {
                 currentStep = 2;
                 updateUiForStep(2);
             } else {
-                // Handle final submission
+                startActivity(new Intent(HelperRegistrationActivity.this, HelperRegistrationSuccessActivity.class));
+                finish();
             }
         });
     }
