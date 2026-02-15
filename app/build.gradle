@@ -45,4 +45,5 @@ dependencies {
     androidTestImplementation libs.espresso.core
     implementation libs.lottie
     implementation platform(libs.firebase.bom)
+    implementation libs.material.v1110
 }

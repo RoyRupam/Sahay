@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/nav_home"
         android:icon="@drawable/ic_home"
@@ -8,7 +9,12 @@
     <item
         android:id="@+id/nav_bookings"
         android:icon="@drawable/ic_booking"
-        android:title="Bookings"/>
+        android:title="Bookings" />
+
+    <item
+        android:id="@+id/extra"
+        android:title=""
+        android:enabled="false" />
 
     <item
         android:id="@+id/nav_chat"

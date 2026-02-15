@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".customer.CustomerBookingFragment">
+
+    <LinearLayout
+        android:id="@+id/tab_container"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:orientation="horizontal"
+        android:background="@drawable/tab_container_bg"
+        android:padding="4dp"
+        android:layout_margin="10dp">
+
+        <TextView
+            android:id="@+id/tab_requested"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Requested"
+            android:textStyle="bold"
+            android:textColor="@color/tab_text_selector"
+            android:background="@drawable/tab_bg_selector"/>
+
+        <TextView
+            android:id="@+id/tab_upcoming"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Upcoming"
+            android:textStyle="bold"
+            android:textColor="@color/tab_text_selector"
+            android:background="@drawable/tab_bg_selector"/>
+
+        <TextView
+            android:id="@+id/tab_completed"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Completed"
+            android:textStyle="bold"
+            android:textColor="@color/tab_text_selector"
+            android:background="@drawable/tab_bg_selector"/>
+
+    </LinearLayout>
+
+
+
+</FrameLayout>

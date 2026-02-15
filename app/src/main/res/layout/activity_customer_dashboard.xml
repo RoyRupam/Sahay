@@ -9,8 +9,12 @@
 
     <FrameLayout
         android:id="@+id/fragment_container"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/bottom_nav"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <!-- Bottom Nav -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
@@ -18,6 +22,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:menu="@menu/customer_menu"
+        app:itemIconTint="@color/customer_menu_color"
+        app:itemTextColor="@color/customer_menu_color"
+        app:labelVisibilityMode="labeled"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
@@ -30,11 +37,12 @@
         android:src="@drawable/ic_add"
         app:tint="@android:color/white"
         app:backgroundTint="@color/blue"
+        app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full"
 
         app:layout_constraintBottom_toTopOf="@id/bottom_nav"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
 
-        android:translationY="15dp"/>
+        android:translationY="45dp"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
