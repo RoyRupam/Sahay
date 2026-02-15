@@ -46,4 +46,5 @@ dependencies {
     implementation libs.lottie
     implementation platform(libs.firebase.bom)
     implementation libs.material.v1110
+    implementation libs.transition
 }
