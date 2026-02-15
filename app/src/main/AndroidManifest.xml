@@ -13,6 +13,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Sahay">
         <activity
+            android:name=".customer.ScheduleBookingActivity"
+            android:exported="false" />
+        <activity
             android:name=".customer.ChooseServiceActivity"
             android:exported="false" />
         <activity

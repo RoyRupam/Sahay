@@ -1,5 +1,6 @@
 package com.example.sahay.customer;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -10,15 +11,19 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.sahay.R;
+import com.example.sahay.databinding.ActivityCustomerDashboardBinding;
+import com.example.sahay.databinding.ActivityLoginBinding;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class CustomerDashboardActivity extends AppCompatActivity {
-
+    ActivityCustomerDashboardBinding binding;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_customer_dashboard);
+
+        binding = ActivityCustomerDashboardBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
@@ -27,9 +32,7 @@ public class CustomerDashboardActivity extends AppCompatActivity {
 
         loadFragment(new CustomerHomeFragment());
 
-        BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
-
-        bottomNav.setOnItemSelectedListener(item -> {
+        binding.bottomNav.setOnItemSelectedListener(item -> {
             Fragment selectedFragment = null;
 
             if (item.getItemId() == R.id.nav_home) {
@@ -47,8 +50,12 @@ public class CustomerDashboardActivity extends AppCompatActivity {
         });
 
         if (savedInstanceState == null) {
-            bottomNav.setSelectedItemId(R.id.nav_home);
+            binding.bottomNav.setSelectedItemId(R.id.nav_home);
         }
+
+        binding.fab.setOnClickListener(v -> {
+            startActivity(new Intent(CustomerDashboardActivity.this, ChooseServiceActivity.class));
+        });
     }
 
     private void loadFragment(Fragment fragment) {
