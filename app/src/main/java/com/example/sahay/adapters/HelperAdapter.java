@@ -31,7 +31,6 @@ public class HelperAdapter extends RecyclerView.Adapter<HelperAdapter.ViewHolder
         HelperModel helper = helpers.get(position);
         holder.binding.helperName.setText(helper.getName());
         holder.binding.helperSpecialty.setText(helper.getSpecialty());
-        holder.binding.helperRating.setText(String.valueOf(helper.getRating()));
         holder.binding.helperImage.setImageResource(helper.getImage());
     }
 

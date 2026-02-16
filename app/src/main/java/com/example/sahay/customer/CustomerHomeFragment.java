@@ -45,8 +45,8 @@ public class CustomerHomeFragment extends Fragment {
         // Helpers
         binding.helpersRecyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
         List<HelperModel> helpers = new ArrayList<>();
-        helpers.add(new HelperModel("Sita Devi", "Expert Cook & Cleaning", 4.9f, R.drawable.ic_launcher_background));
-        helpers.add(new HelperModel("Anjali K.", "Certified Nanny", 4.8f, R.drawable.ic_launcher_background));
+        helpers.add(new HelperModel("Sita Devi", "Expert Cook & Cleaning", R.drawable.ic_launcher_background));
+        helpers.add(new HelperModel("Anjali K.", "Certified Nanny", R.drawable.ic_launcher_background));
         HelperAdapter helperAdapter = new HelperAdapter(helpers);
         binding.helpersRecyclerView.setAdapter(helperAdapter);
 

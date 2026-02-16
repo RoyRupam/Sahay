@@ -11,9 +11,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.sahay.R;
+import com.example.sahay.chat.ChatFragment;
 import com.example.sahay.databinding.ActivityCustomerDashboardBinding;
-import com.example.sahay.databinding.ActivityLoginBinding;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class CustomerDashboardActivity extends AppCompatActivity {
     ActivityCustomerDashboardBinding binding;
@@ -30,27 +29,27 @@ public class CustomerDashboardActivity extends AppCompatActivity {
             return insets;
         });
 
-        loadFragment(new CustomerHomeFragment());
-
         binding.bottomNav.setOnItemSelectedListener(item -> {
             Fragment selectedFragment = null;
 
-            if (item.getItemId() == R.id.nav_home) {
+            if (item.getItemId() == R.id.nav_home)
                 selectedFragment = new CustomerHomeFragment();
-            }
             else if (item.getItemId() == R.id.nav_bookings)
                 selectedFragment = new CustomerBookingFragment();
-//            else if (item.getItemId() == R.id.nav_chat)
-//                selectedFragment = new ChatFragment();
-//            else if (item.getItemId() == R.id.nav_profile)
-//                selectedFragment = new ProfileFragment();
+            else if (item.getItemId() == R.id.nav_chat)
+                selectedFragment = new ChatFragment();
+            else if (item.getItemId() == R.id.nav_profile)
+                selectedFragment = new CustomerProfileFragment();
 
             loadFragment(selectedFragment);
             return true;
         });
 
-        if (savedInstanceState == null) {
-            binding.bottomNav.setSelectedItemId(R.id.nav_home);
+        if(getIntent().getBooleanExtra("startBookingFragment", false)) {
+            loadFragment(new CustomerBookingFragment());
+            binding.bottomNav.setSelectedItemId(R.id.nav_bookings);
+        } else if (savedInstanceState == null) {
+            loadFragment(new CustomerHomeFragment());
         }
 
         binding.fab.setOnClickListener(v -> {

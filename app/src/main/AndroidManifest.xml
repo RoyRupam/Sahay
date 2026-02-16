@@ -13,6 +13,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Sahay">
         <activity
+            android:name=".customer.CustomerProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".customer.BookingSuccessActivity"
+            android:exported="false" />
+        <activity
             android:name=".customer.ScheduleBookingActivity"
             android:exported="false" />
         <activity
