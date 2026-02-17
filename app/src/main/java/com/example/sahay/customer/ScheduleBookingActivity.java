@@ -1,6 +1,7 @@
 package com.example.sahay.customer;
 
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -11,6 +12,9 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.sahay.R;
 import com.example.sahay.databinding.ActivityScheduleBookingBinding;
+
+import java.time.LocalDateTime;
+import java.util.Calendar;
 
 public class ScheduleBookingActivity extends AppCompatActivity {
     ActivityScheduleBookingBinding binding;
@@ -29,10 +33,19 @@ public class ScheduleBookingActivity extends AppCompatActivity {
             return insets;
         });
 
+        binding.backArrow.setOnClickListener(v -> finish());
+
         binding.confirmBookingButton.setOnClickListener(v -> {
             startActivity(new Intent(ScheduleBookingActivity.this, BookingSuccessActivity.class));
             finish();
         });
 
+        Calendar calendar = Calendar.getInstance();
+        long today = calendar.getTimeInMillis();
+        binding.calendarView.setMinDate(today);
+
+        calendar.add(Calendar.DAY_OF_MONTH, 7);
+        long maxDate = calendar.getTimeInMillis();
+        binding.calendarView.setMaxDate(maxDate);
     }
 }

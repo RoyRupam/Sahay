@@ -11,6 +11,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.sahay.R;
 import com.example.sahay.databinding.ActivityHelperRegistrationSuccessBinding;
+import com.example.sahay.helper.HelperDashboardActivity;
 
 public class HelperRegistrationSuccessActivity extends AppCompatActivity {
     ActivityHelperRegistrationSuccessBinding binding;
@@ -30,7 +31,7 @@ public class HelperRegistrationSuccessActivity extends AppCompatActivity {
         });
 
         binding.backToHomeButton.setOnClickListener(view -> {
-            startActivity(new Intent(HelperRegistrationSuccessActivity.this, LoginActivity.class));
+            startActivity(new Intent(HelperRegistrationSuccessActivity.this, HelperDashboardActivity.class));
             finish();
         });
     }

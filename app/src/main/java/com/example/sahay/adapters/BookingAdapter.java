@@ -1,7 +1,6 @@
 package com.example.sahay.adapters;
 
 import android.graphics.Color;
-import android.transition.TransitionManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,7 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sahay.R;
-import com.example.sahay.databinding.ItemBookingRequestedBinding;
+import com.example.sahay.databinding.ItemBookingCardBinding;
 import com.example.sahay.models.Booking;
 
 import java.util.List;
@@ -26,7 +25,7 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHold
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ItemBookingRequestedBinding binding = ItemBookingRequestedBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        ItemBookingCardBinding binding = ItemBookingCardBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
         return new ViewHolder(binding);
     }
 
@@ -51,14 +50,11 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHold
             holder.binding.statusText.setTextColor(Color.parseColor("#047857"));
         }
 
+        boolean isExpanded = booking.isExpanded();
+        holder.binding.expandableLayout.setVisibility(isExpanded ? View.VISIBLE : View.GONE);
 
         holder.itemView.setOnClickListener(v -> {
-            boolean isExpanded = booking.isExpanded();
             booking.setExpanded(!isExpanded);
-
-            TransitionManager.beginDelayedTransition(holder.binding.cardView);
-
-            holder.binding.expandableLayout.setVisibility(isExpanded ? View.VISIBLE : View.GONE);
             notifyItemChanged(position);
         });
     }
@@ -69,9 +65,9 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHold
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        private final ItemBookingRequestedBinding binding;
+        private final ItemBookingCardBinding binding;
 
-        public ViewHolder(ItemBookingRequestedBinding binding) {
+        public ViewHolder(ItemBookingCardBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

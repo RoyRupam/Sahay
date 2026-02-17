@@ -11,6 +11,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.sahay.R;
+import com.example.sahay.booking.BookingFragment;
 import com.example.sahay.chat.ChatFragment;
 import com.example.sahay.databinding.ActivityCustomerDashboardBinding;
 
@@ -35,7 +36,7 @@ public class CustomerDashboardActivity extends AppCompatActivity {
             if (item.getItemId() == R.id.nav_home)
                 selectedFragment = new CustomerHomeFragment();
             else if (item.getItemId() == R.id.nav_bookings)
-                selectedFragment = new CustomerBookingFragment();
+                selectedFragment = new BookingFragment();
             else if (item.getItemId() == R.id.nav_chat)
                 selectedFragment = new ChatFragment();
             else if (item.getItemId() == R.id.nav_profile)
@@ -46,10 +47,11 @@ public class CustomerDashboardActivity extends AppCompatActivity {
         });
 
         if(getIntent().getBooleanExtra("startBookingFragment", false)) {
-            loadFragment(new CustomerBookingFragment());
+            loadFragment(new BookingFragment());
             binding.bottomNav.setSelectedItemId(R.id.nav_bookings);
         } else if (savedInstanceState == null) {
             loadFragment(new CustomerHomeFragment());
+            binding.bottomNav.setSelectedItemId(R.id.nav_home);
         }
 
         binding.fab.setOnClickListener(v -> {

@@ -1,4 +1,4 @@
-package com.example.sahay.customer;
+package com.example.sahay.booking;
 
 import android.os.Bundle;
 
@@ -10,16 +10,15 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import com.example.sahay.R;
 import com.example.sahay.adapters.BookingAdapter;
-import com.example.sahay.databinding.FragmentCustomerBookingBinding;
+import com.example.sahay.databinding.FragmentBookingBinding;
 import com.example.sahay.models.Booking;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class CustomerBookingFragment extends Fragment {
-    FragmentCustomerBookingBinding binding;
+public class BookingFragment extends Fragment {
+    FragmentBookingBinding binding;
     private String currentTab = "REQUESTED";
     List<Booking> bookingList = new ArrayList<>();
     BookingAdapter adapter;
@@ -28,7 +27,7 @@ public class CustomerBookingFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        binding = FragmentCustomerBookingBinding.inflate(inflater, container, false);
+        binding = FragmentBookingBinding.inflate(inflater, container, false);
 
         binding.tabRequested.setSelected(true);
 
