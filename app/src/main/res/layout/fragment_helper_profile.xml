@@ -100,8 +100,10 @@
 
                 <ImageView
                     android:id="@+id/edit_profile_icon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/status_confirmed_bg"
+                    android:padding="7dp"
                     android:src="@android:drawable/ic_menu_edit"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -145,8 +147,10 @@
 
                 <ImageView
                     android:id="@+id/my_bookings_icon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/status_confirmed_bg"
+                    android:padding="7dp"
                     android:src="@android:drawable/ic_menu_today"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -190,8 +194,10 @@
 
                 <ImageView
                     android:id="@+id/my_earnings_icon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/status_confirmed_bg"
+                    android:padding="7dp"
                     android:src="@drawable/ic_earning"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -235,8 +241,10 @@
 
                 <ImageView
                     android:id="@+id/notifications_icon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/status_confirmed_bg"
+                    android:padding="7dp"
                     android:src="@drawable/notification_bell"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -295,8 +303,10 @@
 
                 <ImageView
                     android:id="@+id/about_us_icon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/status_confirmed_bg"
+                    android:padding="7dp"
                     android:src="@android:drawable/ic_dialog_info"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -333,7 +343,10 @@
             android:layout_margin="16dp"
             android:background="@drawable/rounded_card_background"
             android:orientation="vertical"
-            android:padding="16dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintBottom_toBottomOf="parent">
@@ -347,8 +360,10 @@
 
                 <ImageView
                     android:id="@+id/logout_icon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/circle_red_bg"
+                    android:padding="10dp"
                     android:src="@drawable/exit"
                     app:tint="#FF0000"
                     app:layout_constraintStart_toStartOf="parent"

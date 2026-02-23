@@ -66,15 +66,11 @@ public class BookingFragment extends Fragment {
             currentTab = "REQUESTED";
             binding.topLabel.setText("AWAITING CONFIRMATION");
             updateBookings("PENDING");
-        }
-
-        else if (selected == binding.tabUpcoming) {
+        } else if (selected == binding.tabUpcoming) {
             currentTab = "UPCOMING";
             binding.topLabel.setText("UPCOMING BOOKINGS");
             updateBookings("CONFIRMED");
-        }
-
-        else if (selected == binding.tabCompleted) {
+        } else if (selected == binding.tabCompleted) {
             currentTab = "COMPLETED";
             binding.topLabel.setText("COMPLETED BOOKINGS");
             updateBookings("COMPLETED");

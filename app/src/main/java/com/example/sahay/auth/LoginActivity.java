@@ -10,6 +10,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.sahay.R;
+import com.example.sahay.admin.AdminDashboardActivity;
 import com.example.sahay.customer.CustomerDashboardActivity;
 import com.example.sahay.databinding.ActivityLoginBinding;
 
@@ -30,7 +31,7 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         binding.loginButton.setOnClickListener(view -> {
-            startActivity(new Intent(LoginActivity.this, CustomerDashboardActivity.class));
+            startActivity(new Intent(LoginActivity.this, AdminDashboardActivity.class));
             finish();
         });    
 

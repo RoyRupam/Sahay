@@ -10,9 +10,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.sahay.R;
-import com.example.sahay.booking.BookingFragment;
 import com.example.sahay.chat.ChatFragment;
-import com.example.sahay.customer.CustomerHomeFragment;
 import com.example.sahay.customer.CustomerProfileFragment;
 import com.example.sahay.databinding.ActivityAdminDashboardBinding;
 
@@ -36,20 +34,20 @@ public class AdminDashboardActivity extends AppCompatActivity {
             Fragment selectedFragment = null;
 
             if (item.getItemId() == R.id.nav_home)
-                selectedFragment = new CustomerHomeFragment();
+                selectedFragment = new AdminHomeFragment();
             else if (item.getItemId() == R.id.nav_users)
-                selectedFragment = new BookingFragment();
+                selectedFragment = new AdminUserFragment();
             else if (item.getItemId() == R.id.nav_bookings)
-                selectedFragment = new ChatFragment();
+                selectedFragment = new AdminBookingFragment();
             else if (item.getItemId() == R.id.nav_settings)
-                selectedFragment = new CustomerProfileFragment();
+                selectedFragment = new AdminSettingFragment();
 
             loadFragment(selectedFragment);
             return true;
         });
 
         if (savedInstanceState == null) {
-            loadFragment(new CustomerHomeFragment());
+            loadFragment(new AdminHomeFragment());
             binding.bottomNav.setSelectedItemId(R.id.nav_home);
         }
     }

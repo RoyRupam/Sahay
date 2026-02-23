@@ -10,6 +10,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.sahay.R;
+import com.example.sahay.customer.CustomerDashboardActivity;
 import com.example.sahay.databinding.ActivityCustomerRegistrationBinding;
 
 public class CustomerRegistrationActivity extends AppCompatActivity {
@@ -27,6 +28,12 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        binding.createAccountButton.setOnClickListener(view -> {
+            startActivity(new Intent(CustomerRegistrationActivity.this, CustomerDashboardActivity.class));
+            finish();
+        });
+
 
         binding.loginLink.setOnClickListener(view -> {
             startActivity(new Intent(CustomerRegistrationActivity.this, LoginActivity.class));
