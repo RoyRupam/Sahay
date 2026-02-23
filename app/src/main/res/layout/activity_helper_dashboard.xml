@@ -5,6 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/white"
     tools:context=".helper.HelperDashboardActivity">
 
     <FrameLayout
@@ -22,6 +23,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:menu="@menu/helper_menu"
+        android:background="@color/white"
         app:itemIconTint="@color/customer_menu_color"
         app:itemTextColor="@color/customer_menu_color"
         app:labelVisibilityMode="labeled"
