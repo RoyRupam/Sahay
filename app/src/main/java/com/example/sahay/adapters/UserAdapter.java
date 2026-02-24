@@ -1,6 +1,7 @@
 package com.example.sahay.adapters;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -14,16 +15,22 @@ import java.util.List;
 public class UserAdapter extends RecyclerView.Adapter<UserAdapter.ViewHolder> {
 
     private final List<User> users;
+    private final OnUserClickListener onUserClickListener;
 
-    public UserAdapter(List<User> users) {
+    public interface OnUserClickListener {
+        void onUserClick(int position);
+    }
+
+    public UserAdapter(List<User> users, OnUserClickListener onUserClickListener) {
         this.users = users;
+        this.onUserClickListener = onUserClickListener;
     }
 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         ItemUserBinding binding = ItemUserBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
-        return new ViewHolder(binding);
+        return new ViewHolder(binding, onUserClickListener);
     }
 
     @Override
@@ -39,12 +46,20 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.ViewHolder> {
         return users.size();
     }
 
-    public static class ViewHolder extends RecyclerView.ViewHolder {
+    public static class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         private final ItemUserBinding binding;
+        private final OnUserClickListener onUserClickListener;
 
-        public ViewHolder(ItemUserBinding binding) {
+        public ViewHolder(ItemUserBinding binding, OnUserClickListener onUserClickListener) {
             super(binding.getRoot());
             this.binding = binding;
+            this.onUserClickListener = onUserClickListener;
+            itemView.setOnClickListener(this);
+        }
+
+        @Override
+        public void onClick(View view) {
+            onUserClickListener.onUserClick(getAdapterPosition());
         }
     }
 }

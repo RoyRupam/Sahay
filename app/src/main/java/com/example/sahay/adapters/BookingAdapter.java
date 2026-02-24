@@ -1,5 +1,6 @@
 package com.example.sahay.adapters;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sahay.R;
+import com.example.sahay.booking.BookingDetailActivity;
 import com.example.sahay.databinding.ItemBookingCardBinding;
 import com.example.sahay.models.Booking;
 
@@ -56,6 +58,14 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHold
         holder.itemView.setOnClickListener(v -> {
             booking.setExpanded(!isExpanded);
             notifyItemChanged(position);
+        });
+
+        holder.binding.viewDetailsButton.setOnClickListener(v -> {
+            holder.itemView.getContext().startActivity(new Intent(holder.itemView.getContext(), BookingDetailActivity.class));
+        });
+
+        holder.binding.cancelButton.setOnClickListener(v -> {
+            // Handle cancel button click
         });
     }
 

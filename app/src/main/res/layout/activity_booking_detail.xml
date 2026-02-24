@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F0F2F5"
+    android:background="@color/white"
     tools:context=".booking.BookingDetailActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -55,6 +55,7 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@color/off_white"
             android:padding="16dp">
 
             <!-- Order Details Card -->

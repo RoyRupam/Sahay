@@ -1,5 +1,6 @@
 package com.example.sahay.admin;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -13,14 +14,15 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import com.example.sahay.adapters.UserAdapter;
+import com.example.sahay.customer.CustomerProfileActivity;
 import com.example.sahay.databinding.FragmentAdminUserBinding;
-import com.example.sahay.models.Booking;
+import com.example.sahay.helper.HelperProfileActivity;
 import com.example.sahay.models.User;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class AdminUserFragment extends Fragment {
+public class AdminUserFragment extends Fragment implements UserAdapter.OnUserClickListener {
 
     private FragmentAdminUserBinding binding;
     List<User> userList = new ArrayList<>();
@@ -54,8 +56,8 @@ public class AdminUserFragment extends Fragment {
         userList.add(new User("Manish Kumar", "+91 91234 56789"));
         userList.add(new User("Ishita Das", "+91 88888 77777"));
 
-        UserAdapter userAdapter = new UserAdapter(userList);
-        binding.usersRecyclerView.setAdapter(userAdapter);
+        adapter = new UserAdapter(userList, this);
+        binding.usersRecyclerView.setAdapter(adapter);
     }
 
     @Override
@@ -79,5 +81,16 @@ public class AdminUserFragment extends Fragment {
             binding.recentUsersTitle.setText("RECENT HELPERS");
         }
 
+    }
+
+    @Override
+    public void onUserClick(int position) {
+        Intent intent;
+        if (currentTab.equals("CUSTOMER")) {
+            intent = new Intent(getActivity(), CustomerProfileActivity.class);
+        } else {
+            intent = new Intent(getActivity(), HelperProfileActivity.class);
+        }
+        startActivity(intent);
     }
 }

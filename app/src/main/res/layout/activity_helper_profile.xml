@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F0F2F5"
+    android:background="@color/white"
     tools:context=".helper.HelperProfileActivity">
 
     <!-- Top Bar -->
@@ -56,6 +56,7 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@color/off_white"
             android:padding="16dp">
 
             <de.hdodenhof.circleimageview.CircleImageView
@@ -219,7 +220,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="< 1 hr"
+                            android:text="&lt; 1 hr"
                             android:textColor="@android:color/black"
                             android:textSize="18sp"
                             android:textStyle="bold" />
