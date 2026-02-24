@@ -83,7 +83,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/general_settings">
 
-                <!-- Edit Profile -->
+                <!-- Manage Services -->
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -130,7 +130,7 @@
                     android:layout_marginBottom="5dp"
                     android:background="?android:attr/listDivider" />
 
-                <!-- My Bookings -->
+                <!-- View Analytics -->
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -177,7 +177,7 @@
                     android:layout_marginBottom="5dp"
                     android:background="?android:attr/listDivider" />
 
-                <!-- My Bookings -->
+                <!-- Notifications -->
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -238,7 +238,7 @@
                     android:layout_marginBottom="5dp"
                     android:background="?android:attr/listDivider" />
 
-                <!-- Notifications -->
+                <!-- Review Feedback -->
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -338,7 +338,7 @@
                 android:textColor="@color/grey"
                 android:textSize="14sp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/general_container" />
+                app:layout_constraintTop_toBottomOf="@id/general_container" />
 
             <LinearLayout
                 android:id="@+id/overview_container"
@@ -354,7 +354,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/system_overview">
 
-                <!-- Edit Profile -->
+                <!-- Total Users -->
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -367,7 +367,7 @@
                         android:layout_height="36dp"
                         android:background="@drawable/status_confirmed_bg"
                         android:padding="7dp"
-                        android:src="@android:drawable/ic_menu_edit"
+                        android:src="@drawable/ic_user"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -380,17 +380,19 @@
                         android:text="Total Users"
                         android:textColor="@android:color/black"
                         android:textSize="16sp"
-                        app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toEndOf="@id/total_users_icon"
                         app:layout_constraintTop_toTopOf="parent" />
 
-                    <ImageView
+                    <TextView
+                        android:id="@+id/total_users_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:src="@drawable/ic_arrow_right"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        android:layout_marginStart="16dp"
+                        android:text="24"
+                        android:textColor="@android:color/black"
+                        android:textSize="16sp"
+                        app:layout_constraintStart_toEndOf="@id/total_users_icon"
+                        app:layout_constraintTop_toBottomOf="@id/total_users_text" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -401,7 +403,7 @@
                     android:layout_marginBottom="5dp"
                     android:background="?android:attr/listDivider" />
 
-                <!-- My Bookings -->
+                <!-- Completed Bookings -->
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -414,7 +416,7 @@
                         android:layout_height="36dp"
                         android:background="@drawable/status_confirmed_bg"
                         android:padding="7dp"
-                        android:src="@android:drawable/ic_menu_today"
+                        android:src="@android:drawable/ic_menu_agenda"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -427,17 +429,19 @@
                         android:text="Completed Bookings"
                         android:textColor="@android:color/black"
                         android:textSize="16sp"
-                        app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toEndOf="@id/completed_bookings_icon"
                         app:layout_constraintTop_toTopOf="parent" />
 
-                    <ImageView
+                    <TextView
+                        android:id="@+id/completed_bookings_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:src="@drawable/ic_arrow_right"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        android:layout_marginStart="16dp"
+                        android:text="118"
+                        android:textColor="@android:color/black"
+                        android:textSize="16sp"
+                        app:layout_constraintStart_toEndOf="@id/completed_bookings_icon"
+                        app:layout_constraintTop_toBottomOf="@id/completed_bookings_text" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -448,7 +452,7 @@
                     android:layout_marginBottom="5dp"
                     android:background="?android:attr/listDivider" />
 
-                <!-- My Bookings -->
+                <!-- Average Rating -->
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -461,7 +465,7 @@
                         android:layout_height="36dp"
                         android:background="@drawable/status_confirmed_bg"
                         android:padding="7dp"
-                        android:src="@drawable/ic_earning"
+                        android:src="@android:drawable/btn_star_big_on"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -474,17 +478,28 @@
                         android:text="Average Rating"
                         android:textColor="@android:color/black"
                         android:textSize="16sp"
-                        app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toEndOf="@id/average_rating_icon"
                         app:layout_constraintTop_toTopOf="parent" />
 
-                    <ImageView
+                    <TextView
+                        android:id="@+id/average_rating_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:src="@drawable/ic_arrow_right"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        android:layout_marginStart="16dp"
+                        android:text="4.3 "
+                        android:textColor="@android:color/black"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        app:layout_constraintStart_toEndOf="@id/average_rating_icon"
+                        app:layout_constraintTop_toBottomOf="@id/average_rating_text" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@android:drawable/btn_star_big_on"
+                        app:layout_constraintBottom_toBottomOf="@id/average_rating_value"
+                        app:layout_constraintStart_toEndOf="@id/average_rating_value"
+                        app:layout_constraintTop_toTopOf="@id/average_rating_value" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -503,7 +518,7 @@
                 android:paddingBottom="8dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/overview_container"
+                app:layout_constraintTop_toBottomOf="@id/overview_container"
                 app:layout_constraintBottom_toBottomOf="parent">
 
                 <!-- Logout -->
