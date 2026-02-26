@@ -17,6 +17,7 @@ import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.Priority;
 import com.google.android.gms.location.SettingsClient;
+import com.google.firebase.firestore.GeoPoint;
 
 import java.io.IOException;
 import java.util.List;
@@ -36,6 +37,11 @@ public class LocationHelper {
                                String state,
                                String pincode);
 
+        void onFailure(String message);
+    }
+
+    public interface GeocodeCallback {
+        void onSuccess(GeoPoint geoPoint);
         void onFailure(String message);
     }
 
@@ -216,5 +222,69 @@ public class LocationHelper {
         if (currentInstance != null) {
             currentInstance.onActivityResult(requestCode, resultCode);
         }
+    }
+
+    public void resolveLocation(double lat,
+                                double lng,
+                                String addressLine,
+                                String city,
+                                String state,
+                                String pincode,
+                                GeocodeCallback callback) {
+
+        // ✅ If GPS already fetched
+        if (lat != 0 || lng != 0) {
+            callback.onSuccess(new GeoPoint(lat, lng));
+            return;
+        }
+
+        // 🔥 Manual entry fallback
+        String fullAddress = addressLine + ", "
+                + city + ", "
+                + state + ", "
+                + pincode;
+
+        geocodeAddress(fullAddress, callback);
+    }
+
+    private void geocodeAddress(String fullAddress,
+                                GeocodeCallback callback) {
+
+        new Thread(() -> {
+
+            try {
+
+                if (!Geocoder.isPresent()) {
+                    activity.runOnUiThread(() ->
+                            callback.onFailure("Geocoder not available"));
+                    return;
+                }
+
+                Geocoder geocoder =
+                        new Geocoder(activity, Locale.getDefault());
+
+                List<Address> addressList =
+                        geocoder.getFromLocationName(fullAddress, 1);
+
+                if (addressList == null || addressList.isEmpty()) {
+                    activity.runOnUiThread(() ->
+                            callback.onFailure("Invalid address"));
+                    return;
+                }
+
+                double lat = addressList.get(0).getLatitude();
+                double lng = addressList.get(0).getLongitude();
+
+                GeoPoint geoPoint = new GeoPoint(lat, lng);
+
+                activity.runOnUiThread(() ->
+                        callback.onSuccess(geoPoint));
+
+            } catch (IOException e) {
+                activity.runOnUiThread(() ->
+                        callback.onFailure("Geocoding failed"));
+            }
+
+        }).start();
     }
 }

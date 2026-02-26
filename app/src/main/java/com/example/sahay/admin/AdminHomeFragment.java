@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import com.example.sahay.R;
 import com.example.sahay.adapters.QueueAdapter;
@@ -18,6 +19,8 @@ import com.example.sahay.customer.ChooseServiceActivity;
 import com.example.sahay.databinding.FragmentAdminHomeBinding;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.ServiceModel;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,12 +28,24 @@ import java.util.List;
 public class AdminHomeFragment extends Fragment {
 
     private FragmentAdminHomeBinding binding;
+    private FirebaseFirestore db;
+    private ServiceAdapter serviceAdapter;
+    private List<ServiceModel> servicesList;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         binding = FragmentAdminHomeBinding.inflate(inflater, container, false);
+        db = FirebaseFirestore.getInstance();
+        servicesList = new ArrayList<>();
+        serviceAdapter = new ServiceAdapter(servicesList,false, service -> {
+            // Handle service click if needed, e.g., to edit service
+            // startActivity(new Intent(requireContext(), ChooseServiceActivity.class)); // Example
+        });
+        binding.servicesRecyclerView.setLayoutManager(new GridLayoutManager(getContext(), 3));
+        binding.servicesRecyclerView.setAdapter(serviceAdapter);
+
         return binding.getRoot();
     }
 
@@ -39,7 +54,7 @@ public class AdminHomeFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         populateVerificationQueue();
-        populateServices();
+        fetchServicesFromFirestore(); // Fetch services from Firestore
     }
 
     private void populateVerificationQueue() {
@@ -51,16 +66,21 @@ public class AdminHomeFragment extends Fragment {
         binding.verificationQueueRecyclerView.setAdapter(queueAdapter);
     }
 
-    private void populateServices() {
-        binding.servicesRecyclerView.setLayoutManager(new GridLayoutManager(getContext(), 3));
-        List<ServiceModel> services = new ArrayList<>();
-        services.add(new ServiceModel("Cleaning", R.drawable.ic_launcher_background));
-        services.add(new ServiceModel("Cooking", R.drawable.ic_launcher_background));
-        services.add(new ServiceModel("Plumbing", R.drawable.ic_launcher_background));
-        ServiceAdapter serviceAdapter = new ServiceAdapter(services,false, service -> {
-            startActivity(new Intent(requireContext(), ChooseServiceActivity.class));
-        });
-        binding.servicesRecyclerView.setAdapter(serviceAdapter);
+    private void fetchServicesFromFirestore() {
+        db.collection("services")
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        servicesList.clear();
+                        for (QueryDocumentSnapshot document : task.getResult()) {
+                            ServiceModel service = document.toObject(ServiceModel.class);
+                            servicesList.add(service);
+                        }
+                        serviceAdapter.notifyDataSetChanged();
+                    } else {
+                        Toast.makeText(getContext(), "Error getting services: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     @Override

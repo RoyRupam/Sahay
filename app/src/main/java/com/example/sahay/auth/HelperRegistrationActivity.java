@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -36,33 +37,50 @@ public class HelperRegistrationActivity extends AppCompatActivity {
 
         if (savedInstanceState == null) {
             navigateToFragment(new HelperRegistration1Fragment());
+            updateUiForStep(1);
         }
+
+        binding.progressBar.setMax(100);
 
         binding.submissionButton.setOnClickListener(v -> {
             if (currentStep == 1) {
-                navigateToFragment(new HelperRegistration2Fragment());
-                currentStep = 2;
-                updateUiForStep(2);
+                goToStep2();
             } else {
-                startActivity(new Intent(HelperRegistrationActivity.this, HelperRegistrationSuccessActivity.class));
-                finish();
+                updateUiForStep(-1);
             }
         });
+
+        binding.backArrow.setOnClickListener(v -> onBackArrowPressed());
+        getOnBackPressedDispatcher().addCallback(this,
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        onBackArrowPressed();
+                    }
+                });
     }
 
     public void navigateToFragment(Fragment fragment) {
         FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
         transaction.replace(R.id.fragment_container, fragment);
-        transaction.addToBackStack(null);
         transaction.commit();
     }
 
     private void updateUiForStep(int step) {
-        if (step == 2) {
+        if (step == 1) {
+            binding.stepText.setText("Step 1: Personal Details");
+            binding.stepCount.setText("1 of 2");
+            binding.progressBar.setProgress(50, true);
+            binding.submissionButton.setText("Next");
+        } else if (step == 2) {
             binding.stepText.setText("Step 2: Professional Profile");
             binding.stepCount.setText("2 of 2");
-            binding.progressBar.setProgress(100);
+            binding.progressBar.setProgress(100, true);
             binding.submissionButton.setText("Join Sahay");
+        } else {
+            Intent intent = new Intent(HelperRegistrationActivity.this, HelperRegistrationSuccessActivity.class);
+            startActivity(intent);
+            finish();
         }
     }
 
@@ -84,5 +102,28 @@ public class HelperRegistrationActivity extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
 
         LocationHelper.forwardActivityResult(requestCode, resultCode);
+    }
+
+    private void goToStep1() {
+        currentStep = 1;
+        navigateToFragment(new HelperRegistration1Fragment());
+        updateUiForStep(1);
+    }
+
+    private void goToStep2() {
+        currentStep = 2;
+        navigateToFragment(new HelperRegistration2Fragment());
+        updateUiForStep(2);
+    }
+
+    public void onBackArrowPressed() {
+        if (currentStep == 2) {
+            goToStep1();
+        } else {
+            // Exit to login
+            Intent intent = new Intent(HelperRegistrationActivity.this, LoginActivity.class);
+            startActivity(intent);
+            finish();
+        }
     }
 }

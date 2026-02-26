@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -18,6 +19,8 @@ import com.example.sahay.adapters.ServiceAdapter;
 import com.example.sahay.databinding.FragmentCustomerHomeBinding;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.ServiceModel;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +28,9 @@ import java.util.List;
 public class CustomerHomeFragment extends Fragment {
 
     private FragmentCustomerHomeBinding binding;
+    private FirebaseFirestore db;
+    private ServiceAdapter serviceAdapter;
+    private List<ServiceModel> servicesList;
 
     @Nullable
     @Override
@@ -33,17 +39,15 @@ public class CustomerHomeFragment extends Fragment {
 
         // Services
         binding.servicesRecyclerView.setLayoutManager(new GridLayoutManager(getContext(), 3));
-        List<ServiceModel> services = new ArrayList<>();
-        services.add(new ServiceModel("Cleaning", R.drawable.ic_launcher_background));
-        services.add(new ServiceModel("Cooking", R.drawable.ic_launcher_background));
-        services.add(new ServiceModel("Childcare", R.drawable.ic_launcher_background));
-        services.add(new ServiceModel("Elderly", R.drawable.ic_launcher_background));
-        services.add(new ServiceModel("Pet Care", R.drawable.ic_launcher_background));
-        services.add(new ServiceModel("More", R.drawable.ic_launcher_background));
-        ServiceAdapter serviceAdapter = new ServiceAdapter(services,false, service -> {
-            startActivity(new Intent(requireContext(), ChooseServiceActivity.class));
+        db = FirebaseFirestore.getInstance();
+        servicesList = new ArrayList<>();
+        serviceAdapter = new ServiceAdapter(servicesList,false, service -> {
+            // Handle service click if needed, e.g., to edit service
+            // startActivity(new Intent(requireContext(), ChooseServiceActivity.class)); // Example
         });
         binding.servicesRecyclerView.setAdapter(serviceAdapter);
+
+        fetchServicesFromFirestore();
 
         // Helpers
         binding.helpersRecyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
@@ -54,5 +58,22 @@ public class CustomerHomeFragment extends Fragment {
         binding.helpersRecyclerView.setAdapter(helperAdapter);
 
         return binding.getRoot();
+    }
+
+    private void fetchServicesFromFirestore() {
+        db.collection("services")
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        servicesList.clear();
+                        for (QueryDocumentSnapshot document : task.getResult()) {
+                            ServiceModel service = document.toObject(ServiceModel.class);
+                            servicesList.add(service);
+                        }
+                        serviceAdapter.notifyDataSetChanged();
+                    } else {
+                        Toast.makeText(getContext(), "Error getting services: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 }

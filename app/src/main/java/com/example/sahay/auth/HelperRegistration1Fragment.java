@@ -16,6 +16,8 @@ public class HelperRegistration1Fragment extends Fragment {
 
     private FragmentHelperRegistration1Binding binding;
     private LocationHelper locationHelper;
+    private double latitude;
+    private double longitude;
 
     @Override
     public View onCreateView(LayoutInflater inflater,
@@ -40,6 +42,8 @@ public class HelperRegistration1Fragment extends Fragment {
                     binding.cityInput.setText(city);
                     binding.stateInput.setText(state);
                     binding.pincodeInput.setText(pincode);
+                    latitude = lat;
+                    longitude = lng;
                 }
 
                 @Override

@@ -1,4 +1,4 @@
-package com.example.sahay.utils;
+package com.example.sahay.auth;
 
 import android.os.Bundle;
 import android.text.Editable;
@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -18,6 +19,8 @@ import com.example.sahay.R;
 import com.example.sahay.adapters.ServiceAdapter;
 import com.example.sahay.models.ServiceModel;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +35,10 @@ public class AddSkillBottomSheet extends BottomSheetDialogFragment {
     private List<ServiceModel> serviceList = new ArrayList<>();
     private List<ServiceModel> filteredList = new ArrayList<>();
 
+    private FirebaseFirestore db;
+    private ServiceAdapter serviceAdapter;
+    private List<ServiceModel> servicesList;
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -44,8 +51,14 @@ public class AddSkillBottomSheet extends BottomSheetDialogFragment {
         searchEditText = view.findViewById(R.id.search_skill);
         addButton = view.findViewById(R.id.btn_add_skill);
 
-        loadServices();
+        db = FirebaseFirestore.getInstance();
+        servicesList = new ArrayList<>();
+        serviceAdapter = new ServiceAdapter(servicesList,false, service -> {
+            // Handle service click if needed, e.g., to edit service
+            // startActivity(new Intent(requireContext(), ChooseServiceActivity.class)); // Example
+        });
 
+        fetchServicesFromFirestore();
         filteredList.addAll(serviceList);
 
         adapter = new ServiceAdapter(filteredList, true, null);
@@ -65,15 +78,21 @@ public class AddSkillBottomSheet extends BottomSheetDialogFragment {
         return view;
     }
 
-    private void loadServices() {
-        serviceList.add(new ServiceModel("Cleaning", R.drawable.ic_launcher_background));
-        serviceList.add(new ServiceModel("Cooking", R.drawable.ic_launcher_background));
-        serviceList.add(new ServiceModel("Babysitting", R.drawable.ic_launcher_background));
-        serviceList.add(new ServiceModel("Elder Care", R.drawable.ic_launcher_background));
-        serviceList.add(new ServiceModel("Pet Care", R.drawable.ic_launcher_background));
-        serviceList.add(new ServiceModel("Driver", R.drawable.ic_launcher_background));
-        serviceList.add(new ServiceModel("Gardening", R.drawable.ic_launcher_background));
-        serviceList.add(new ServiceModel("Plumbing", R.drawable.ic_launcher_background));
+    private void fetchServicesFromFirestore() {
+        db.collection("services")
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        servicesList.clear();
+                        for (QueryDocumentSnapshot document : task.getResult()) {
+                            ServiceModel service = document.toObject(ServiceModel.class);
+                            servicesList.add(service);
+                        }
+                        serviceAdapter.notifyDataSetChanged();
+                    } else {
+                        Toast.makeText(getContext(), "Error getting services: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     private void setupSearch() {

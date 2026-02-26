@@ -2,6 +2,7 @@ package com.example.sahay.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -13,11 +14,20 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.sahay.R;
 import com.example.sahay.customer.CustomerDashboardActivity;
 import com.example.sahay.databinding.ActivityCustomerRegistrationBinding;
+import com.example.sahay.models.Customer;
+import com.example.sahay.models.UserAddress;
 import com.example.sahay.utils.LocationHelper;
+import com.example.sahay.utils.RegistrationValidation;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.GeoPoint;
 
 
 public class CustomerRegistrationActivity extends AppCompatActivity {
     private LocationHelper locationHelper;
+    private double latitude;
+    private double longitude;
+
     ActivityCustomerRegistrationBinding binding;
 
     @Override
@@ -31,11 +41,6 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
-        });
-
-        binding.createAccountButton.setOnClickListener(view -> {
-            startActivity(new Intent(CustomerRegistrationActivity.this, CustomerDashboardActivity.class));
-            finish();
         });
 
         binding.loginLink.setOnClickListener(view -> {
@@ -60,6 +65,8 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
                     binding.cityInput.setText(city);
                     binding.stateInput.setText(state);
                     binding.pincodeInput.setText(pincode);
+                    latitude = lat;
+                    longitude = lng;
                 }
 
                 @Override
@@ -68,6 +75,140 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
                 }
             });
         });
+
+        binding.createAccountButton.setOnClickListener(view -> {
+            String name = binding.fullNameInput.getText().toString();
+            String phone = binding.phoneNumberInput.getText().toString();
+            String email = binding.emailInput.getText().toString();
+            String password = binding.passwordInput.getText().toString();
+            String cpassword = binding.confirmPasswordInput.getText().toString();
+            String pincode = binding.pincodeInput.getText().toString();
+
+            if(!RegistrationValidation.isValidName(name)) {
+                binding.fullNameInput.setError("Invalid name");
+                return;
+            }
+
+            if(!RegistrationValidation.isValidPhone(phone)) {
+                binding.phoneNumberInput.setError("Invalid phone");
+                return;
+            }
+
+            if(!RegistrationValidation.isValidEmail(email)) {
+                binding.emailInput.setError("Invalid email");
+                return;
+            }
+
+            if(!RegistrationValidation.isValidPassword(password)) {
+                binding.passwordInput.setError("Weak password");
+                return;
+            } else if (!cpassword.equals(password)) {
+                binding.confirmPasswordInput.setError("Passwords do not match");
+                return;
+            }
+
+            if(!RegistrationValidation.isValidAddress(
+                    binding.addressLineInput.getText().toString(),
+                    binding.cityInput.getText().toString(),
+                    binding.stateInput.getText().toString())) {
+                binding.addressLineInput.setError("Invalid address");
+                return;
+            }
+
+            if(!RegistrationValidation.isValidPincode(pincode)) {
+                binding.pincodeInput.setError("Invalid pincode");
+                return;
+            }
+
+            FirebaseAuth mAuth = FirebaseAuth.getInstance();
+
+            mAuth.createUserWithEmailAndPassword(email, password)
+                    .addOnCompleteListener(task -> {
+
+                        if(task.isSuccessful()) {
+
+                            String uid = mAuth.getCurrentUser().getUid();
+
+                            saveCustomer(uid,name,phone,email);
+
+                        } else {
+                            Toast.makeText(this,
+                                    task.getException().getMessage(),
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    });
+        });
+    }
+
+    private void saveCustomer(String uid, String name, String phone, String email) {
+
+        String addressLine = binding.addressLineInput.getText().toString();
+        String city = binding.cityInput.getText().toString();
+        String state = binding.stateInput.getText().toString();
+        String pincode = binding.pincodeInput.getText().toString();
+
+        UserAddress address = new UserAddress(
+                addressLine,
+                city,
+                state,
+                pincode
+        );
+
+        locationHelper.resolveLocation(
+                latitude,
+                longitude,
+                addressLine,
+                city,
+                state,
+                pincode,
+                new LocationHelper.GeocodeCallback() {
+
+                    @Override
+                    public void onSuccess(GeoPoint geoPoint) {
+                        createCustomerInFirestore(uid, name, phone, email, address, geoPoint);
+                    }
+
+                    @Override
+                    public void onFailure(String message) {
+                        Toast.makeText(CustomerRegistrationActivity.this, message, Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void createCustomerInFirestore(String uid,
+                                           String name,
+                                           String phone,
+                                           String email,
+                                           UserAddress address,
+                                           GeoPoint geoPoint) {
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        Customer customer = new Customer(
+                name,
+                phone,
+                email,
+                "",
+                address,
+                geoPoint,
+                null,
+                true
+        );
+
+        db.collection("customer")
+                .document(uid)
+                .set(customer)
+                .addOnSuccessListener(unused -> {
+                    startActivity(new Intent(
+                            CustomerRegistrationActivity.this,
+                            CustomerDashboardActivity.class));
+                    finish();
+                })
+                .addOnFailureListener(e -> {
+                    FirebaseAuth.getInstance()
+                            .getCurrentUser()
+                            .delete();
+                });
     }
 
     @Override

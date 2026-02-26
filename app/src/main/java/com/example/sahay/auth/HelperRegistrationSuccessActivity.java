@@ -30,7 +30,7 @@ public class HelperRegistrationSuccessActivity extends AppCompatActivity {
             return insets;
         });
 
-        binding.backToHomeButton.setOnClickListener(view -> {
+        binding.backToLoginButton.setOnClickListener(view -> {
             startActivity(new Intent(HelperRegistrationSuccessActivity.this, HelperDashboardActivity.class));
             finish();
         });
