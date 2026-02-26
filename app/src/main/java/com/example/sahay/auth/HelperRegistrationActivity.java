@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -13,6 +14,7 @@ import androidx.fragment.app.FragmentTransaction;
 
 import com.example.sahay.R;
 import com.example.sahay.databinding.ActivityHelperRegistrationBinding;
+import com.example.sahay.utils.LocationHelper;
 
 public class HelperRegistrationActivity extends AppCompatActivity {
 
@@ -62,5 +64,25 @@ public class HelperRegistrationActivity extends AppCompatActivity {
             binding.progressBar.setProgress(100);
             binding.submissionButton.setText("Join Sahay");
         }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode,
+                                           @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        LocationHelper.forwardPermissionResult(requestCode, grantResults);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode,
+                                    int resultCode,
+                                    Intent data) {
+
+        super.onActivityResult(requestCode, resultCode, data);
+
+        LocationHelper.forwardActivityResult(requestCode, resultCode);
     }
 }

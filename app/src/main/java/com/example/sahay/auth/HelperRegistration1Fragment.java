@@ -10,15 +10,46 @@ import android.view.ViewGroup;
 
 import com.example.sahay.R;
 import com.example.sahay.databinding.FragmentHelperRegistration1Binding;
+import com.example.sahay.utils.LocationHelper;
 
 public class HelperRegistration1Fragment extends Fragment {
+
     private FragmentHelperRegistration1Binding binding;
+    private LocationHelper locationHelper;
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(LayoutInflater inflater,
+                             ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
+
         binding = FragmentHelperRegistration1Binding.inflate(inflater, container, false);
+
+        locationHelper = new LocationHelper(requireActivity());
+
+        binding.locationIcon.setOnClickListener(v -> {
+
+            locationHelper.requestLocation(new LocationHelper.LocationCallback() {
+                @Override
+                public void onLocationFetched(double lat, double lng,
+                                              String fullAddress,
+                                              String city,
+                                              String state,
+                                              String pincode) {
+
+                    binding.addressLineInput.setText(fullAddress);
+                    binding.cityInput.setText(city);
+                    binding.stateInput.setText(state);
+                    binding.pincodeInput.setText(pincode);
+                }
+
+                @Override
+                public void onFailure(String message) {
+                    binding.addressLineInput.setError(message);
+                }
+            });
+
+        });
+
         return binding.getRoot();
     }
 }

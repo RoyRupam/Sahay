@@ -1,5 +1,6 @@
 package com.example.sahay.admin;
 
+import android.content.Intent;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +14,7 @@ import android.view.ViewGroup;
 import com.example.sahay.R;
 import com.example.sahay.adapters.QueueAdapter;
 import com.example.sahay.adapters.ServiceAdapter;
+import com.example.sahay.customer.ChooseServiceActivity;
 import com.example.sahay.databinding.FragmentAdminHomeBinding;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.ServiceModel;
@@ -55,7 +57,9 @@ public class AdminHomeFragment extends Fragment {
         services.add(new ServiceModel("Cleaning", R.drawable.ic_launcher_background));
         services.add(new ServiceModel("Cooking", R.drawable.ic_launcher_background));
         services.add(new ServiceModel("Plumbing", R.drawable.ic_launcher_background));
-        ServiceAdapter serviceAdapter = new ServiceAdapter(services);
+        ServiceAdapter serviceAdapter = new ServiceAdapter(services,false, service -> {
+            startActivity(new Intent(requireContext(), ChooseServiceActivity.class));
+        });
         binding.servicesRecyclerView.setAdapter(serviceAdapter);
     }
 

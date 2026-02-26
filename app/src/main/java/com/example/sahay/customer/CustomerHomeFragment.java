@@ -1,5 +1,6 @@
 package com.example.sahay.customer;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -39,7 +40,9 @@ public class CustomerHomeFragment extends Fragment {
         services.add(new ServiceModel("Elderly", R.drawable.ic_launcher_background));
         services.add(new ServiceModel("Pet Care", R.drawable.ic_launcher_background));
         services.add(new ServiceModel("More", R.drawable.ic_launcher_background));
-        ServiceAdapter serviceAdapter = new ServiceAdapter(services);
+        ServiceAdapter serviceAdapter = new ServiceAdapter(services,false, service -> {
+            startActivity(new Intent(requireContext(), ChooseServiceActivity.class));
+        });
         binding.servicesRecyclerView.setAdapter(serviceAdapter);
 
         // Helpers
