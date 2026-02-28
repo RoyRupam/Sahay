@@ -9,7 +9,9 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.example.sahay.auth.LoginActivity;
 import com.example.sahay.databinding.FragmentAdminSettingBinding;
+import com.google.firebase.auth.FirebaseAuth;
 
 public class AdminSettingFragment extends Fragment {
     FragmentAdminSettingBinding binding;
@@ -23,6 +25,11 @@ public class AdminSettingFragment extends Fragment {
             startActivity(new Intent(requireContext(), ManageServicesActivity.class));
         });
 
+        binding.logoutContainer.setOnClickListener(v -> {
+            FirebaseAuth.getInstance().signOut();
+            startActivity(new Intent(getContext(), LoginActivity.class));
+            getActivity().finishAffinity();
+        });
 
         return binding.getRoot();
     }

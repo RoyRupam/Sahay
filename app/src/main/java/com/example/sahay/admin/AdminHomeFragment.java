@@ -12,39 +12,46 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
-import com.example.sahay.R;
 import com.example.sahay.adapters.QueueAdapter;
 import com.example.sahay.adapters.ServiceAdapter;
-import com.example.sahay.customer.ChooseServiceActivity;
 import com.example.sahay.databinding.FragmentAdminHomeBinding;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.ServiceModel;
+import com.example.sahay.utils.UserStatus;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class AdminHomeFragment extends Fragment {
+public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueActionListener {
 
     private FragmentAdminHomeBinding binding;
     private FirebaseFirestore db;
     private ServiceAdapter serviceAdapter;
     private List<ServiceModel> servicesList;
+    
+    private QueueAdapter queueAdapter;
+    private List<HelperModel> pendingHelpersList;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
         binding = FragmentAdminHomeBinding.inflate(inflater, container, false);
         db = FirebaseFirestore.getInstance();
+        
         servicesList = new ArrayList<>();
-        serviceAdapter = new ServiceAdapter(servicesList,false, service -> {
-            // Handle service click if needed, e.g., to edit service
-            // startActivity(new Intent(requireContext(), ChooseServiceActivity.class)); // Example
+        serviceAdapter = new ServiceAdapter(servicesList, false, service -> {
+            // Handle service click
         });
         binding.servicesRecyclerView.setLayoutManager(new GridLayoutManager(getContext(), 3));
         binding.servicesRecyclerView.setAdapter(serviceAdapter);
+
+        pendingHelpersList = new ArrayList<>();
+        queueAdapter = new QueueAdapter(pendingHelpersList, this);
+        binding.verificationQueueRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding.verificationQueueRecyclerView.setAdapter(queueAdapter);
 
         return binding.getRoot();
     }
@@ -53,17 +60,27 @@ public class AdminHomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        populateVerificationQueue();
-        fetchServicesFromFirestore(); // Fetch services from Firestore
+        fetchPendingHelpers();
+        fetchServicesFromFirestore();
     }
 
-    private void populateVerificationQueue() {
-        binding.verificationQueueRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        List<HelperModel> helpers = new ArrayList<>();
-        helpers.add(new HelperModel("Sunita Devi", "Cook", R.drawable.ic_launcher_background, "5 years exp"));
-        helpers.add(new HelperModel("Lakshmi P.", "Nanny", R.drawable.ic_launcher_background, "3 years exp"));
-        QueueAdapter queueAdapter = new QueueAdapter(helpers);
-        binding.verificationQueueRecyclerView.setAdapter(queueAdapter);
+    private void fetchPendingHelpers() {
+        db.collection("helpers")
+                .whereEqualTo("status", UserStatus.PENDING.getValue())
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        pendingHelpersList.clear();
+                        for (QueryDocumentSnapshot document : task.getResult()) {
+                            HelperModel helper = document.toObject(HelperModel.class);
+                            pendingHelpersList.add(helper);
+                        }
+                        queueAdapter.notifyDataSetChanged();
+                    } else {
+                        Toast.makeText(getContext(), "Error getting helpers: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     private void fetchServicesFromFirestore() {
@@ -80,6 +97,28 @@ public class AdminHomeFragment extends Fragment {
                     } else {
                         Toast.makeText(getContext(), "Error getting services: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                     }
+                });
+    }
+
+    @Override
+    public void onAccept(HelperModel helper) {
+        updateHelperStatus(helper, UserStatus.APPROVED.getValue());
+    }
+
+    @Override
+    public void onDecline(HelperModel helper) {
+        updateHelperStatus(helper, UserStatus.REJECTED.getValue());
+    }
+
+    private void updateHelperStatus(HelperModel helper, String newStatus) {
+        db.collection("helpers").document(helper.getHelperId())
+                .update("status", newStatus)
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(getContext(), "Helper " + newStatus, Toast.LENGTH_SHORT).show();
+                    fetchPendingHelpers(); // Refresh the list
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getContext(), "Failed to update status: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
 

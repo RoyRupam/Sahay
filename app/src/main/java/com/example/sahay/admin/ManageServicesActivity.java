@@ -7,12 +7,23 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.example.sahay.R;
+import com.example.sahay.adapters.ChooseServiceAdapter;
 import com.example.sahay.databinding.ActivityManageServicesBinding;
+import com.example.sahay.models.ServiceModel;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ManageServicesActivity extends AppCompatActivity {
     ActivityManageServicesBinding binding;
+    private FirebaseFirestore db;
+    private ChooseServiceAdapter chooseServiceAdapter;
+    private List<ServiceModel> servicesList;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,6 +38,17 @@ public class ManageServicesActivity extends AppCompatActivity {
             return insets;
         });
 
+        binding.servicesRecyclerView.setLayoutManager(new GridLayoutManager(this, 2));
+        db = FirebaseFirestore.getInstance();
+        servicesList = new ArrayList<>();
+        chooseServiceAdapter = new ChooseServiceAdapter(servicesList,true, service -> {
+            AddEditServiceBottomSheet sheet = AddEditServiceBottomSheet.newInstance(service);
+            sheet.show(getSupportFragmentManager(), "EditMode");
+        });
+        binding.servicesRecyclerView.setAdapter(chooseServiceAdapter);
+
+        fetchServicesFromFirestore();
+
         binding.backArrow.setOnClickListener(v -> finish());
 
         binding.addService.setOnClickListener(v -> {
@@ -34,5 +56,23 @@ public class ManageServicesActivity extends AppCompatActivity {
             addEditServiceBottomSheet.show(getSupportFragmentManager(), addEditServiceBottomSheet.getTag());
         });
 
+    }
+
+    private void fetchServicesFromFirestore() {
+        db.collection("services")
+                .addSnapshotListener((value, error) -> {
+
+                    if (value == null) return;
+
+                    servicesList.clear();
+
+                    for (QueryDocumentSnapshot doc : value) {
+                        ServiceModel service =
+                                doc.toObject(ServiceModel.class);
+                        servicesList.add(service);
+                    }
+
+                    chooseServiceAdapter.notifyDataSetChanged();
+                });
     }
 }

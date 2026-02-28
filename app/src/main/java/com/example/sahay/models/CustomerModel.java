@@ -4,35 +4,39 @@ import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.GeoPoint;
 import com.google.firebase.firestore.ServerTimestamp;
 
-public class Customer {
-
+public class CustomerModel {
+    private String customerId;
     private String name;
     private String phone;
     private String email;
     private String profileImage;
     private UserAddress address;
     private GeoPoint location;
+    private String status;
     @ServerTimestamp
     private Timestamp createdAt;
-    private boolean isActive;
 
-    public Customer() {}
+    public CustomerModel() {}
 
-    public Customer(String name, String phone,
-                    String email, String profileImage,
-                    UserAddress address, GeoPoint location,
-                    Timestamp createdAt, boolean isActive) {
+    public CustomerModel(String customerId, String name, String phone,
+                         String email, String profileImage,
+                         UserAddress address, GeoPoint location,
+                         String status, Timestamp createdAt) {
+        this.customerId = customerId;
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.profileImage = profileImage;
         this.address = address;
         this.location = location;
+        this.status = status;
         this.createdAt = createdAt;
-        this.isActive = isActive;
     }
 
     // getters & setters
+
+    public String getCustomerId() { return customerId; }
+    public void setCustomerId(String customerId) { this.customerId = customerId; }
 
     public String getName() {
         return name;
@@ -82,19 +86,19 @@ public class Customer {
         this.location = location;
     }
 
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
     public Timestamp getCreatedAt() {
         return createdAt;
     }
 
     public void setCreatedAt(Timestamp createdAt) {
         this.createdAt = createdAt;
-    }
-
-    public boolean isActive() {
-        return isActive;
-    }
-
-    public void setActive(boolean active) {
-        isActive = active;
     }
 }

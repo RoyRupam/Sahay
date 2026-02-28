@@ -35,4 +35,17 @@ public class RegistrationValidation {
                 && !city.isEmpty()
                 && !state.isEmpty();
     }
+
+    public static boolean isValidExperience(String experience) {
+        try {
+            int exp = Integer.parseInt(experience);
+            return exp >= 0 && exp <= 50;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    public static boolean isValidDescription(String description) {
+        return description != null && description.trim().length() >= 20;
+    }
 }

@@ -143,7 +143,6 @@
                 android:layout_weight="1"
                 android:checkable="true"
                 app:cardCornerRadius="12dp"
-                app:strokeColor="@color/blue"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -179,7 +178,6 @@
                 android:layout_weight="1"
                 android:checkable="true"
                 app:cardCornerRadius="12dp"
-                app:strokeColor="@color/blue"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -243,9 +241,9 @@
             android:layout_marginTop="8dp"
             android:layout_marginEnd="16dp"
             android:stepSize="1"
-            android:value="4"
+            android:value="1"
             android:valueFrom="1"
-            android:valueTo="8"
+            android:valueTo="4"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/service_duration_title" />
@@ -267,21 +265,29 @@
                 android:padding="16dp">
 
                 <TextView
-                    android:id="@+id/cleaning_service_label"
+                    android:id="@+id/cleaning_service_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Cleaning Service (4h × ₹250)"
+                    android:text="Cleaning Service "
                     app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/cleaning_service_time_amount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="(1h × ₹250)"
+                    app:layout_constraintStart_toEndOf="@+id/cleaning_service_name"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/cleaning_service_price"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="₹1000.00"
+                    android:text="₹250.00"
                     android:textColor="@android:color/black"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="@id/cleaning_service_label" />
+                    app:layout_constraintTop_toTopOf="@id/cleaning_service_name" />
 
                 <TextView
                     android:id="@+id/platform_fee_label"
@@ -290,13 +296,13 @@
                     android:layout_marginTop="8dp"
                     android:text="Platform Service Fee"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/cleaning_service_label" />
+                    app:layout_constraintTop_toBottomOf="@id/cleaning_service_name" />
 
                 <TextView
                     android:id="@+id/platform_fee_price"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="₹45.00"
+                    android:text="₹15.00"
                     android:textColor="@android:color/black"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="@id/platform_fee_label" />
@@ -327,7 +333,7 @@
                     android:id="@+id/total_amount_price"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="₹1045.00"
+                    android:text="₹265.00"
                     android:textColor="@android:color/black"
                     android:textSize="18sp"
                     android:textStyle="bold"

@@ -157,6 +157,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/experience_value"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="5 Years"
@@ -188,6 +189,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/jobs_value"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="120+"
@@ -218,6 +220,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/response_value"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="&lt; 1 hr"
@@ -242,7 +245,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/stats_layout" />
 
-            <LinearLayout
+            <com.google.android.material.chip.ChipGroup
                 android:id="@+id/skills_container"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -267,7 +270,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:text="North Indian"
+                    android:text="Cooking"
                     android:textColor="#000000"
                     app:chipBackgroundColor="#E0E0E0"
                     app:chipIcon="@android:drawable/ic_menu_sort_by_size"
@@ -283,7 +286,7 @@
                     app:chipIcon="@android:drawable/ic_menu_agenda"
                     app:chipIconTint="#000000" />
 
-            </LinearLayout>
+            </com.google.android.material.chip.ChipGroup>
 
             <!-- About Section -->
             <TextView
@@ -460,6 +463,7 @@
             android:textColor="@android:color/white"
             app:icon="@drawable/ic_arrow_right"
             app:iconGravity="end"
+            android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -470,11 +474,23 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="horizontal"
-            android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/block_helper_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1"
+                android:textAllCaps="false"
+                android:background="@drawable/edit_text_background_rounded"
+                android:backgroundTint="@color/red"
+                android:text="Block Helper"
+                android:textColor="@android:color/white"
+                android:visibility="gone"/>
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/reject_helper_button"
@@ -483,7 +499,8 @@
                 android:layout_marginEnd="5dp"
                 android:layout_weight="1"
                 android:textAllCaps="false"
-                android:background="@color/red"
+                android:background="@drawable/edit_text_background_rounded"
+                android:backgroundTint="@color/red"
                 android:text="Reject Helper"
                 android:textColor="@android:color/white" />
 
@@ -494,7 +511,8 @@
                 android:layout_marginStart="5dp"
                 android:layout_weight="1"
                 android:textAllCaps="false"
-                android:background="@color/green"
+                android:background="@drawable/edit_text_background_rounded"
+                android:backgroundTint="@color/green"
                 android:text="Accept Helper"
                 android:textColor="@android:color/white" />
 

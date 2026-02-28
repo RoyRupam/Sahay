@@ -6,6 +6,8 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.example.sahay.R;
 import com.example.sahay.databinding.ItemHelperBinding;
 import com.example.sahay.models.HelperModel;
 
@@ -30,8 +32,22 @@ public class HelperAdapter extends RecyclerView.Adapter<HelperAdapter.ViewHolder
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         HelperModel helper = helpers.get(position);
         holder.binding.helperName.setText(helper.getName());
-        holder.binding.helperSpecialty.setText(helper.getSpecialty());
-        holder.binding.helperImage.setImageResource(helper.getImage());
+        
+        if (helper.getJobDetails() != null && helper.getJobDetails().getWorkType() != null && !helper.getJobDetails().getWorkType().isEmpty()) {
+            holder.binding.helperSpecialty.setText(helper.getJobDetails().getWorkType().get(0));
+        } else {
+            holder.binding.helperSpecialty.setText("General");
+        }
+
+        if (helper.getJobDetails() != null) {
+            holder.binding.helperRating.setText(String.valueOf(helper.getJobDetails().getRatingAverage()));
+        }
+
+        Glide.with(holder.itemView.getContext())
+                .load(helper.getProfileImage())
+                .placeholder(R.drawable.ic_launcher_background)
+                .error(R.drawable.ic_launcher_background)
+                .into(holder.binding.helperImage);
     }
 
     @Override

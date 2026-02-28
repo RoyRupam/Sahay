@@ -48,6 +48,7 @@ public class ServiceAdapter extends RecyclerView.Adapter<ServiceAdapter.ViewHold
         ServiceModel service = services.get(position);
 
         holder.binding.serviceName.setText(service.getName());
+
         Glide.with(holder.itemView.getContext())
                 .load(service.getImage())
                 .into(holder.binding.serviceIcon);

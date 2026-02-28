@@ -12,6 +12,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -19,6 +20,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.bumptech.glide.Glide;
 import com.example.sahay.R;
 import com.example.sahay.models.CloudinaryResponse;
 import com.example.sahay.models.ServiceModel;
@@ -47,7 +49,7 @@ public class AddEditServiceBottomSheet extends BottomSheetDialogFragment {
     private EditText nameInput, descInput, priceInput;
     private CircleImageView serviceImage;
     private Button saveButton;
-    private ImageView backArrow, editImageButton;
+    private ImageView backArrow, editImageButton, deleteButton;
     private ProgressBar progressBar;
 
     private Uri imageUri;
@@ -71,6 +73,24 @@ public class AddEditServiceBottomSheet extends BottomSheetDialogFragment {
                         }
                     });
 
+    public static AddEditServiceBottomSheet newInstance(ServiceModel service) {
+
+        AddEditServiceBottomSheet sheet =
+                new AddEditServiceBottomSheet();
+
+        Bundle args = new Bundle();
+        args.putString("id", service.getServiceId());
+        args.putString("name", service.getName());
+        args.putString("description", service.getDescription());
+        args.putInt("price", service.getPrice());
+        args.putString("image", service.getImage());
+        args.putString("publicId", service.getImagePublicId());
+
+        sheet.setArguments(args);
+
+        return sheet;
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -86,6 +106,31 @@ public class AddEditServiceBottomSheet extends BottomSheetDialogFragment {
         editImageButton = view.findViewById(R.id.edit_image_button);
         saveButton = view.findViewById(R.id.save_button);
         backArrow = view.findViewById(R.id.back_arrow);
+        deleteButton = view.findViewById(R.id.delete_button);
+
+        if (getArguments() != null) {
+
+            isEditMode = true;
+
+            existingServiceId = getArguments().getString("id");
+            existingPublicId = getArguments().getString("publicId");
+
+            nameInput.setText(getArguments().getString("name"));
+            descInput.setText(getArguments().getString("description"));
+            priceInput.setText(
+                    String.valueOf(getArguments().getInt("price"))
+            );
+
+            Glide.with(requireContext())
+                    .load(getArguments().getString("image"))
+                    .into(serviceImage);
+
+            // Change title
+            TextView title = view.findViewById(R.id.bottom_sheet_title);
+            title.setText("Edit Service");
+
+            saveButton.setText("Update Service");
+        }
 
         firestore = FirebaseFirestore.getInstance();
         cloudinaryService = RetrofitClient.getCloudinaryService();
@@ -95,6 +140,8 @@ public class AddEditServiceBottomSheet extends BottomSheetDialogFragment {
         saveButton.setOnClickListener(v -> validateAndProceed());
 
         backArrow.setOnClickListener(v -> dismiss());
+
+        deleteButton.setOnClickListener(v -> deleteService());
 
         return view;
     }
@@ -136,11 +183,17 @@ public class AddEditServiceBottomSheet extends BottomSheetDialogFragment {
             return;
         }
 
-        if (imageUri != null) {
-            uploadImageToCloudinary(name, desc, priceStr);
+        if (isEditMode) {
+
+            if (imageUri != null) {
+                uploadImageToCloudinary(name, desc, priceStr);
+            } else {
+                updateService(name, desc, priceStr, null, null);
+            }
+
         } else {
-            // Edit without changing image
-            updateService(name, desc, priceStr, null, null);
+
+            uploadImageToCloudinary(name, desc, priceStr);
         }
     }
 
@@ -169,12 +222,12 @@ public class AddEditServiceBottomSheet extends BottomSheetDialogFragment {
             RequestBody preset =
                     RequestBody.create(MediaType.parse("text/plain"), "ImageStorage");
 
-            String uniqueId = UUID.randomUUID().toString();
+            String uniqueId = "sahay/services/" + UUID.randomUUID().toString();
 
             RequestBody publicId =
                     RequestBody.create(
                             MediaType.parse("text/plain"),
-                            "sahay/services/" + uniqueId
+                            uniqueId
                     );
 
             Call<CloudinaryResponse> call =
@@ -190,7 +243,11 @@ public class AddEditServiceBottomSheet extends BottomSheetDialogFragment {
                         String imageUrl = response.body().getSecure_url();
                         String publicId = response.body().getPublic_id();
 
-                        createService(uniqueId, name, desc, price, imageUrl, publicId);
+                        if (isEditMode) {
+                            updateService(name, desc, price, imageUrl, publicId);
+                        } else {
+                            createService(uniqueId, name, desc, price, imageUrl, publicId);
+                        }
 
                     } else {
                         Toast.makeText(getContext(),
@@ -264,9 +321,20 @@ public class AddEditServiceBottomSheet extends BottomSheetDialogFragment {
                 });
     }
 
-    // DELETE PLACEHOLDER
     private void deleteService() {
-        // 1. Delete from Firestore
-        // 2. Call Cloudinary destroy API using existingPublicId
+
+        if (!isEditMode) return;
+
+        firestore.collection("services")
+                .document(existingServiceId)
+                .delete()
+                .addOnSuccessListener(unused -> {
+
+                    Toast.makeText(getContext(),
+                            "Service Deleted",
+                            Toast.LENGTH_SHORT).show();
+
+                    dismiss();
+                });
     }
 }

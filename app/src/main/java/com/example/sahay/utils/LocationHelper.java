@@ -224,6 +224,7 @@ public class LocationHelper {
         }
     }
 
+    // Manual address rendering
     public void resolveLocation(double lat,
                                 double lng,
                                 String addressLine,

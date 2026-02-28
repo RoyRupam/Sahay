@@ -2,6 +2,8 @@ package com.example.sahay.customer;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,13 +15,19 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.example.sahay.R;
 import com.example.sahay.adapters.ChooseServiceAdapter;
 import com.example.sahay.databinding.ActivityChooseServiceBinding;
-import com.example.sahay.models.ChooseServiceModel;
+import com.example.sahay.models.ServiceModel;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class ChooseServiceActivity extends AppCompatActivity {
     private ActivityChooseServiceBinding binding;
+    private FirebaseFirestore db;
+    private ChooseServiceAdapter chooseServiceAdapter;
+    private List<ServiceModel> servicesList;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -35,20 +43,49 @@ public class ChooseServiceActivity extends AppCompatActivity {
         });
 
         binding.servicesRecyclerView.setLayoutManager(new GridLayoutManager(this, 2));
+        db = FirebaseFirestore.getInstance();
+        servicesList = new ArrayList<>();
 
-        List<ChooseServiceModel> services = new ArrayList<>();
-        services.add(new ChooseServiceModel("Deep Cleaning", "Intensive restoration for your entire home.", R.drawable.ic_launcher_background));
-        services.add(new ChooseServiceModel("Daily Cooking", "Fresh meals prepared daily by expert cooks.", R.drawable.ic_launcher_background));
-        services.add(new ChooseServiceModel("Pet Care", "Walking, feeding and grooming for your pets.", R.drawable.ic_launcher_background));
-        services.add(new ChooseServiceModel("Laundry", "Wash, dry, and fold with premium care.", R.drawable.ic_launcher_background));
-        services.add(new ChooseServiceModel("Gardening", "Lawn mowing, pruning and seasonal care.", R.drawable.ic_launcher_background));
-        services.add(new ChooseServiceModel("Car Wash", "Detailing and exterior washing at your doorstep.", R.drawable.ic_launcher_background));
+        chooseServiceAdapter = new ChooseServiceAdapter(servicesList, false, service -> {
+            // Update bottom panel when a service is selected
+            binding.bottomBar.setVisibility(View.VISIBLE);
+            binding.selectedServicesText.setText(service.getName() + " - ₹" + service.getPrice());
+        });
 
-        ChooseServiceAdapter adapter = new ChooseServiceAdapter(services);
-        binding.servicesRecyclerView.setAdapter(adapter);
+        fetchServicesFromFirestore();
+
+        binding.servicesRecyclerView.setAdapter(chooseServiceAdapter);
 
         binding.proceedButton.setOnClickListener(v -> {
-            startActivity(new Intent(ChooseServiceActivity.this, ScheduleBookingActivity.class));
+            ServiceModel selectedService = chooseServiceAdapter.getSelectedService();
+            if (selectedService != null) {
+                Intent intent = new Intent(ChooseServiceActivity.this, ScheduleBookingActivity.class);
+                intent.putExtra("serviceId", selectedService.getServiceId());
+                intent.putExtra("serviceName", selectedService.getName());
+                intent.putExtra("servicePrice", selectedService.getPrice());
+                startActivity(intent);
+            } else {
+                Toast.makeText(this, "Please select a service first", Toast.LENGTH_SHORT).show();
+            }
         });
+
+        binding.backArrow.setOnClickListener(v -> finish());
+    }
+
+    private void fetchServicesFromFirestore() {
+        db.collection("services")
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        servicesList.clear();
+                        for (QueryDocumentSnapshot document : task.getResult()) {
+                            ServiceModel service = document.toObject(ServiceModel.class);
+                            servicesList.add(service);
+                        }
+                        chooseServiceAdapter.notifyDataSetChanged();
+                    } else {
+                        Toast.makeText(this, "Error getting services: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 }

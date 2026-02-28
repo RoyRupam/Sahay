@@ -12,7 +12,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sahay.R;
@@ -30,14 +30,28 @@ public class AddSkillBottomSheet extends BottomSheetDialogFragment {
     private RecyclerView recyclerView;
     private EditText searchEditText;
     private Button addButton;
-
-    private ServiceAdapter adapter;
-    private List<ServiceModel> serviceList = new ArrayList<>();
-    private List<ServiceModel> filteredList = new ArrayList<>();
+    private final List<ServiceModel> allServicesList = new ArrayList<>();
+    private final List<ServiceModel> filteredList = new ArrayList<>();
+    private final List<String> alreadySelectedIds = new ArrayList<>();
 
     private FirebaseFirestore db;
     private ServiceAdapter serviceAdapter;
-    private List<ServiceModel> servicesList;
+    private OnSkillsSelectedListener listener;
+
+    public interface OnSkillsSelectedListener {
+        void onSkillsSelected(List<ServiceModel> selectedSkills);
+    }
+
+    public void setOnSkillsSelectedListener(OnSkillsSelectedListener listener) {
+        this.listener = listener;
+    }
+
+    public void setAlreadySelectedSkills(List<ServiceModel> selectedSkills) {
+        this.alreadySelectedIds.clear();
+        for (ServiceModel service : selectedSkills) {
+            alreadySelectedIds.add(service.getServiceId());
+        }
+    }
 
     @Nullable
     @Override
@@ -52,26 +66,19 @@ public class AddSkillBottomSheet extends BottomSheetDialogFragment {
         addButton = view.findViewById(R.id.btn_add_skill);
 
         db = FirebaseFirestore.getInstance();
-        servicesList = new ArrayList<>();
-        serviceAdapter = new ServiceAdapter(servicesList,false, service -> {
-            // Handle service click if needed, e.g., to edit service
-            // startActivity(new Intent(requireContext(), ChooseServiceActivity.class)); // Example
-        });
+
+        serviceAdapter = new ServiceAdapter(filteredList, true, null);
+        recyclerView.setLayoutManager(new GridLayoutManager(getContext(), 3));
+        recyclerView.setAdapter(serviceAdapter);
 
         fetchServicesFromFirestore();
-        filteredList.addAll(serviceList);
-
-        adapter = new ServiceAdapter(filteredList, true, null);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        recyclerView.setAdapter(adapter);
 
         setupSearch();
 
         addButton.setOnClickListener(v -> {
-
-            List<ServiceModel> selected = adapter.getSelectedServices();
-
-            // TODO: send back to fragment via interface
+            if (listener != null) {
+                listener.onSkillsSelected(serviceAdapter.getSelectedServices());
+            }
             dismiss();
         });
 
@@ -83,12 +90,15 @@ public class AddSkillBottomSheet extends BottomSheetDialogFragment {
                 .get()
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
-                        servicesList.clear();
+                        allServicesList.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
                             ServiceModel service = document.toObject(ServiceModel.class);
-                            servicesList.add(service);
+                            // Only add if not already selected
+                            if (!alreadySelectedIds.contains(service.getServiceId())) {
+                                allServicesList.add(service);
+                            }
                         }
-                        serviceAdapter.notifyDataSetChanged();
+                        updateFilteredList("");
                     } else {
                         Toast.makeText(getContext(), "Error getting services: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                     }
@@ -101,22 +111,25 @@ public class AddSkillBottomSheet extends BottomSheetDialogFragment {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                filterList(s.toString());
+                updateFilteredList(s.toString());
             }
 
             @Override public void afterTextChanged(Editable s) {}
         });
     }
 
-    private void filterList(String text) {
+    private void updateFilteredList(String query) {
         filteredList.clear();
-
-        for (ServiceModel service : serviceList) {
-            if (service.getName().toLowerCase().contains(text.toLowerCase())) {
-                filteredList.add(service);
+        if (query.isEmpty()) {
+            filteredList.addAll(allServicesList);
+        } else {
+            String lowerQuery = query.toLowerCase();
+            for (ServiceModel service : allServicesList) {
+                if (service.getName() != null && service.getName().toLowerCase().contains(lowerQuery)) {
+                    filteredList.add(service);
+                }
             }
         }
-
-        adapter.notifyDataSetChanged();
+        serviceAdapter.notifyDataSetChanged();
     }
 }

@@ -14,13 +14,18 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.sahay.R;
 import com.example.sahay.customer.CustomerDashboardActivity;
 import com.example.sahay.databinding.ActivityCustomerRegistrationBinding;
-import com.example.sahay.models.Customer;
+import com.example.sahay.models.CustomerModel;
 import com.example.sahay.models.UserAddress;
 import com.example.sahay.utils.LocationHelper;
 import com.example.sahay.utils.RegistrationValidation;
+import com.example.sahay.utils.UserStatus;
+import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.GeoPoint;
+
+import java.util.HashMap;
+import java.util.Map;
 
 
 public class CustomerRegistrationActivity extends AppCompatActivity {
@@ -184,18 +189,26 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
 
         FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-        Customer customer = new Customer(
+        Map<String, Object> userMap = new HashMap<>();
+        userMap.put("uid", uid);
+        userMap.put("userType", "helper");
+        userMap.put("createdAt", Timestamp.now());
+
+        db.collection("users").document(uid).set(userMap);
+
+        CustomerModel customer = new CustomerModel(
+                uid,
                 name,
                 phone,
                 email,
                 "",
                 address,
                 geoPoint,
-                null,
-                true
+                UserStatus.ACTIVE.getValue(),
+                null
         );
 
-        db.collection("customer")
+        db.collection("customers")
                 .document(uid)
                 .set(customer)
                 .addOnSuccessListener(unused -> {

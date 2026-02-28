@@ -10,7 +10,13 @@ import android.view.ViewGroup;
 
 import com.example.sahay.R;
 import com.example.sahay.databinding.FragmentHelperRegistration1Binding;
+import com.example.sahay.models.UserAddress;
 import com.example.sahay.utils.LocationHelper;
+import com.example.sahay.utils.RegistrationValidation;
+import com.google.firebase.firestore.GeoPoint;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class HelperRegistration1Fragment extends Fragment {
 
@@ -55,5 +61,89 @@ public class HelperRegistration1Fragment extends Fragment {
         });
 
         return binding.getRoot();
+    }
+
+    public boolean validateFields() {
+        String name = binding.fullNameInput.getText().toString().trim();
+        String phone = binding.phoneNumberInput.getText().toString().trim();
+        String email = binding.emailInput.getText().toString().trim();
+        String addressLine = binding.addressLineInput.getText().toString().trim();
+        String city = binding.cityInput.getText().toString().trim();
+        String state = binding.stateInput.getText().toString().trim();
+        String pincode = binding.pincodeInput.getText().toString().trim();
+        String password = binding.passwordInput.getText().toString();
+        String confirmPassword = binding.confirmPasswordInput.getText().toString();
+
+        boolean isValid = true;
+
+        if (!RegistrationValidation.isValidName(name)) {
+            binding.fullNameInput.setError("Name must be at least 3 characters");
+            isValid = false;
+        }
+
+        if (!RegistrationValidation.isValidPhone(phone)) {
+            binding.phoneNumberInput.setError("Enter a valid 10-digit phone number");
+            isValid = false;
+        }
+
+        if (!RegistrationValidation.isValidEmail(email)) {
+            binding.emailInput.setError("Enter a valid email address");
+            isValid = false;
+        }
+
+        if (!RegistrationValidation.isValidAddress(addressLine, city, state)) {
+            binding.addressLineInput.setError("Please fill all address fields");
+            isValid = false;
+        }
+
+        if (!RegistrationValidation.isValidPincode(pincode)) {
+            binding.pincodeInput.setError("Enter a valid 6-digit pincode");
+            isValid = false;
+        }
+
+        if (!RegistrationValidation.isValidPassword(password)) {
+            binding.passwordInput.setError("Password must be at least 8 characters, include uppercase, lowercase and a digit");
+            isValid = false;
+        }
+
+        if (!password.equals(confirmPassword)) {
+            binding.confirmPasswordInput.setError("Passwords do not match");
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    public Map<String, Object> getHelperBasicInfo() {
+        Map<String, Object> info = new HashMap<>();
+        info.put("name", binding.fullNameInput.getText().toString().trim());
+        info.put("phone", binding.phoneNumberInput.getText().toString().trim());
+        info.put("email", binding.emailInput.getText().toString().trim());
+        info.put("password", binding.passwordInput.getText().toString());
+        
+        UserAddress address = new UserAddress(
+            binding.addressLineInput.getText().toString().trim(),
+            binding.cityInput.getText().toString().trim(),
+            binding.stateInput.getText().toString().trim(),
+            binding.pincodeInput.getText().toString().trim()
+        );
+        info.put("address", address);
+        return info;
+    }
+
+    public void resolveLocation(LocationHelper.GeocodeCallback callback) {
+        String addressLine = binding.addressLineInput.getText().toString().trim();
+        String city = binding.cityInput.getText().toString().trim();
+        String state = binding.stateInput.getText().toString().trim();
+        String pincode = binding.pincodeInput.getText().toString().trim();
+
+        locationHelper.resolveLocation(
+                latitude,
+                longitude,
+                addressLine,
+                city,
+                state,
+                pincode,
+                callback);
     }
 }

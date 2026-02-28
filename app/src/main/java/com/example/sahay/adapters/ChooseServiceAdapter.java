@@ -1,22 +1,35 @@
 package com.example.sahay.adapters;
 
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.example.sahay.databinding.ItemChooseServiceBinding;
-import com.example.sahay.models.ChooseServiceModel;
+import com.example.sahay.models.ServiceModel;
 
 import java.util.List;
 
 public class ChooseServiceAdapter extends RecyclerView.Adapter<ChooseServiceAdapter.ViewHolder> {
 
-    private final List<ChooseServiceModel> services;
+    private final List<ServiceModel> services;
+    private boolean isAdminMode;
+    private OnServiceClickListener listener;
+    private int selectedPosition = -1;
 
-    public ChooseServiceAdapter(List<ChooseServiceModel> services) {
+    public interface OnServiceClickListener {
+        void onServiceClick(ServiceModel service);
+    }
+
+    public ChooseServiceAdapter(List<ServiceModel> services,
+                                boolean isAdminMode,
+                                OnServiceClickListener listener) {
         this.services = services;
+        this.isAdminMode = isAdminMode;
+        this.listener = listener;
     }
 
     @NonNull
@@ -28,15 +41,48 @@ public class ChooseServiceAdapter extends RecyclerView.Adapter<ChooseServiceAdap
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        ChooseServiceModel service = services.get(position);
-        holder.binding.serviceTitle.setText(service.getTitle());
+        ServiceModel service = services.get(position);
+        holder.binding.serviceTitle.setText(service.getName());
         holder.binding.serviceDescription.setText(service.getDescription());
-        holder.binding.serviceIcon.setImageResource(service.getIcon());
+
+        Glide.with(holder.itemView.getContext())
+                .load(service.getImage())
+                .into(holder.binding.serviceIcon);
+
+        // Highlight selection
+        if (!isAdminMode) {
+            if (selectedPosition == position) {
+                holder.binding.getRoot().setStrokeColor(Color.parseColor("#007AFF"));
+                holder.binding.getRoot().setStrokeWidth(4);
+            } else {
+                holder.binding.getRoot().setStrokeColor(Color.TRANSPARENT);
+                holder.binding.getRoot().setStrokeWidth(0);
+            }
+        }
+
+        holder.itemView.setOnClickListener(v -> {
+            if (isAdminMode) {
+                listener.onServiceClick(service);
+            } else {
+                int previousSelected = selectedPosition;
+                selectedPosition = holder.getAdapterPosition();
+                notifyItemChanged(previousSelected);
+                notifyItemChanged(selectedPosition);
+                listener.onServiceClick(service);
+            }
+        });
     }
 
     @Override
     public int getItemCount() {
         return services.size();
+    }
+
+    public ServiceModel getSelectedService() {
+        if (selectedPosition != -1) {
+            return services.get(selectedPosition);
+        }
+        return null;
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
