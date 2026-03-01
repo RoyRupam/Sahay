@@ -14,11 +14,14 @@ import com.bumptech.glide.Glide;
 import com.example.sahay.R;
 import com.example.sahay.databinding.ActivityHelperProfileBinding;
 import com.example.sahay.models.HelperModel;
+import com.example.sahay.models.JobDetails;
 import com.example.sahay.utils.UserStatus;
 import com.google.android.material.chip.Chip;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.Locale;
 
 public class HelperProfileActivity extends AppCompatActivity {
     ActivityHelperProfileBinding binding;
@@ -42,6 +45,17 @@ public class HelperProfileActivity extends AppCompatActivity {
         });
 
         String helperId = getIntent().getStringExtra("helperId");
+        String userType = getIntent().getStringExtra("userType");
+
+        // Hide admin layout if user is a customer
+        if ("customer".equals(userType)) {
+            binding.adminButtonsLayout.setVisibility(View.GONE);
+            binding.bookNowButton.setVisibility(View.VISIBLE);
+        } else {
+            binding.adminButtonsLayout.setVisibility(View.VISIBLE);
+            binding.bookNowButton.setVisibility(View.GONE);
+        }
+
         if (helperId != null) {
             fetchHelperDetails(helperId);
         } else {
@@ -53,20 +67,14 @@ public class HelperProfileActivity extends AppCompatActivity {
 
         binding.acceptHelperButton.setOnClickListener(v -> {
             updateHelperStatus(helper, UserStatus.APPROVED.getValue());
-            binding.acceptHelperButton.setVisibility(View.GONE);
-            binding.rejectHelperButton.setVisibility(View.GONE);
-            binding.blockHelperButton.setVisibility(View.VISIBLE);
         });
 
         binding.rejectHelperButton.setOnClickListener(v -> {
             updateHelperStatus(helper, UserStatus.REJECTED.getValue());
-            binding.rejectHelperButton.setVisibility(View.GONE);
-            binding.blockHelperButton.setVisibility(View.VISIBLE);
         });
 
         binding.blockHelperButton.setOnClickListener(v -> {
             updateHelperStatus(helper, UserStatus.BLOCKED.getValue());
-            binding.blockHelperButton.setVisibility(View.GONE);
         });
     }
 
@@ -94,21 +102,29 @@ public class HelperProfileActivity extends AppCompatActivity {
         
         Glide.with(this)
                 .load(helper.getProfileImage())
-                .placeholder(R.drawable.ic_launcher_background)
+                .placeholder(R.drawable.profile_placeholder)
                 .into(binding.profileImage);
 
         if (helper.getJobDetails() != null) {
-            binding.helperRating.setText(helper.getJobDetails().getRatingAverage() + " (" + helper.getJobDetails().getRatingTotalCount() + ")");
-            // Stats (EXP, JOBS, RESPONSE - assuming these fields exist in your model or using defaults)
-            // You might need to adjust these IDs based on your XML
-            binding.experienceValue.setText(helper.getJobDetails().getExperience() + " Years");
-            binding.jobsValue.setText(helper.getJobDetails().getJobsCompleted() + "+");
-            binding.responseValue.setText("< " + helper.getJobDetails().getResponseTime() + " hr");
+            JobDetails jobDetails = helper.getJobDetails();
 
-            binding.aboutText.setText(helper.getJobDetails().getJobDescription());
+            binding.helperRating.setText(jobDetails.getRatingAverage() + " (" + jobDetails.getRatingTotalCount() + ")");
+            
+            String joinDate = "";
+            if (helper.getCreatedAt() != null) {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy", Locale.getDefault());
+                joinDate = sdf.format(helper.getCreatedAt().toDate());
+            }
+            binding.helperStatus.setText("Verified Professional • Joined Sahay in " + joinDate);
+            
+            binding.experienceValue.setText(jobDetails.getExperience() + " Years");
+            binding.jobsValue.setText(jobDetails.getJobsCompleted() + "+");
+            binding.responseValue.setText("< " + jobDetails.getResponseTime() + " hr");
+
+            binding.aboutText.setText(jobDetails.getJobDescription());
 
             // Skills Chips
-            populateSkills(helper.getJobDetails().getWorkType());
+            populateSkills(jobDetails.getWorkType());
         }
 
         // Contact Information
@@ -120,6 +136,23 @@ public class HelperProfileActivity extends AppCompatActivity {
                                 helper.getAddress().getState();
             binding.addressText.setText(fullAddress);
         }
+
+        // Admin layout button states based on helper status
+        if (helper.getStatus() != null) {
+            if (helper.getStatus().equals(UserStatus.APPROVED.getValue())) {
+                binding.acceptHelperButton.setVisibility(View.GONE);
+                binding.rejectHelperButton.setVisibility(View.GONE);
+                binding.blockHelperButton.setVisibility(View.VISIBLE);
+            } else if (helper.getStatus().equals(UserStatus.PENDING.getValue())) {
+                binding.acceptHelperButton.setVisibility(View.VISIBLE);
+                binding.rejectHelperButton.setVisibility(View.VISIBLE);
+                binding.blockHelperButton.setVisibility(View.GONE);
+            } else if (helper.getStatus().equals(UserStatus.REJECTED.getValue()) || helper.getStatus().equals(UserStatus.BLOCKED.getValue())) {
+                binding.acceptHelperButton.setVisibility(View.VISIBLE);
+                binding.rejectHelperButton.setVisibility(View.GONE);
+                binding.blockHelperButton.setVisibility(View.GONE);
+            }
+        }
     }
 
     private void populateSkills(List<String> skills) {
@@ -128,9 +161,8 @@ public class HelperProfileActivity extends AppCompatActivity {
             for (String skill : skills) {
                 Chip chip = new Chip(this);
                 chip.setText(skill);
-                chip.setCheckable(true);
-                chip.setClickable(true);
-                // Style the chip as per your design
+                chip.setCheckable(false);
+                chip.setClickable(false);
                 binding.skillsContainer.addView(chip);
             }
         }
@@ -141,6 +173,9 @@ public class HelperProfileActivity extends AppCompatActivity {
                 .update("status", newStatus)
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(getApplicationContext(), "Helper " + newStatus, Toast.LENGTH_SHORT).show();
+                    // Update local object and UI
+                    helper.setStatus(newStatus);
+                    populateUi(helper);
                 })
                 .addOnFailureListener(e -> {
                     Toast.makeText(getApplicationContext(), "Failed to update status: " + e.getMessage(), Toast.LENGTH_SHORT).show();

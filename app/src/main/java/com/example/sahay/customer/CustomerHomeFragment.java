@@ -1,5 +1,6 @@
 package com.example.sahay.customer;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,15 +16,26 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.sahay.adapters.HelperAdapter;
 import com.example.sahay.adapters.ServiceAdapter;
 import com.example.sahay.databinding.FragmentCustomerHomeBinding;
+import com.example.sahay.models.BookingModel;
+import com.example.sahay.models.CustomerModel;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.ServiceModel;
+import com.example.sahay.models.UserAddress;
+import com.example.sahay.utils.BookingStatus;
 import com.example.sahay.utils.UserStatus;
+import com.google.firebase.Timestamp;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 public class CustomerHomeFragment extends Fragment {
 
@@ -56,14 +68,112 @@ public class CustomerHomeFragment extends Fragment {
 
         fetchServicesFromFirestore();
         fetchHelpersFromFirestore();
+        fetchUserNameAndLocation();
+        fetchUpcomingBooking();
+        
+        binding.bookNowButton.setOnClickListener(v -> {
+            startActivity(new Intent(requireContext(), ChooseServiceActivity.class));
+        });
 
         return binding.getRoot();
+    }
+    
+    private void fetchUserNameAndLocation() {
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser != null) {
+            db.collection("customers").document(currentUser.getUid()).get()
+                    .addOnSuccessListener(documentSnapshot -> {
+                        if (binding == null) return;
+                        if (documentSnapshot.exists()) {
+                            CustomerModel customer = documentSnapshot.toObject(CustomerModel.class);
+                            if (customer != null) {
+                                String name = customer.getName();
+                                if (name != null && !name.isEmpty()) {
+                                    String greeting = getGreeting();
+                                    binding.greetingText.setText(greeting + ", " + name);
+                                }
+
+                                UserAddress address = customer.getAddress();
+                                if (address != null) {
+                                    binding.locationText.setText(address.getAddressLine());
+                                    binding.locationText.setSingleLine(true);
+                                    binding.locationText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                                }
+                            }
+                        }
+                    });
+        }
+    }
+
+    private void fetchUpcomingBooking() {
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null) return;
+
+        db.collection("bookings")
+                .whereEqualTo("customerId", currentUser.getUid())
+                .whereIn("status", Arrays.asList(BookingStatus.PENDING.getValue(), BookingStatus.CONFIRMED.getValue()))
+                .whereGreaterThanOrEqualTo("startTime", Timestamp.now())
+                .orderBy("startTime", Query.Direction.ASCENDING)
+                .limit(1)
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (binding == null) return;
+                    if (!queryDocumentSnapshots.isEmpty()) {
+                        BookingModel booking = queryDocumentSnapshots.getDocuments().get(0).toObject(BookingModel.class);
+                        if (booking != null) {
+                            binding.upcomingBookingText.setVisibility(View.VISIBLE);
+                            binding.upcomingBookingCard.setVisibility(View.VISIBLE);
+                            
+                            // Set Time
+                            SimpleDateFormat sdf = new SimpleDateFormat("EEEE, hh:mm a", Locale.getDefault());
+                            String timeStr = sdf.format(booking.getStartTime().toDate());
+                            binding.bookingTime.setText(timeStr);
+                            
+                            // Set Status Text
+                            String status = booking.getStatus();
+                            binding.confirmedText.setText(status.toUpperCase());
+                            
+                            // Fetch Service Name
+                            db.collection("services").document(booking.getServiceId()).get()
+                                    .addOnSuccessListener(doc -> {
+                                        if (binding == null) return;
+                                        if (doc.exists()) {
+                                            binding.bookingTitle.setText(doc.getString("name"));
+                                        }
+                                    });
+                        }
+                    } else {
+                        binding.upcomingBookingText.setVisibility(View.GONE);
+                        binding.upcomingBookingCard.setVisibility(View.GONE);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    if (binding == null) return;
+                    binding.upcomingBookingText.setVisibility(View.GONE);
+                    binding.upcomingBookingCard.setVisibility(View.GONE);
+                });
+    }
+
+    private String getGreeting() {
+        Calendar calendar = Calendar.getInstance();
+        int hour = calendar.get(Calendar.HOUR_OF_DAY);
+
+        if (hour >= 0 && hour < 12) {
+            return "Good Morning";
+        } else if (hour >= 12 && hour < 16) {
+            return "Good Afternoon";
+        } else if (hour >= 16 && hour < 20) {
+            return "Good Evening";
+        } else {
+            return "Good Night";
+        }
     }
 
     private void fetchServicesFromFirestore() {
         db.collection("services")
                 .get()
                 .addOnCompleteListener(task -> {
+                    if (binding == null) return;
                     if (task.isSuccessful()) {
                         servicesList.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
@@ -72,7 +182,9 @@ public class CustomerHomeFragment extends Fragment {
                         }
                         serviceAdapter.notifyDataSetChanged();
                     } else {
-                        Toast.makeText(getContext(), "Error getting services: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                        if (getContext() != null) {
+                            Toast.makeText(getContext(), "Error getting services: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                        }
                     }
                 });
     }
@@ -83,6 +195,7 @@ public class CustomerHomeFragment extends Fragment {
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .get()
                 .addOnCompleteListener(task -> {
+                    if (binding == null) return;
                     if (task.isSuccessful()) {
                         helpersList.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
@@ -91,7 +204,9 @@ public class CustomerHomeFragment extends Fragment {
                         }
                         helperAdapter.notifyDataSetChanged();
                     } else {
-                        Toast.makeText(getContext(), "Error getting helpers: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                        if (getContext() != null) {
+                            Toast.makeText(getContext(), "Error getting helpers: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                        }
                     }
                 });
     }

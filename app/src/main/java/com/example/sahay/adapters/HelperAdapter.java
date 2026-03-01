@@ -1,5 +1,6 @@
 package com.example.sahay.adapters;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
@@ -9,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.example.sahay.R;
 import com.example.sahay.databinding.ItemHelperBinding;
+import com.example.sahay.helper.HelperProfileActivity;
 import com.example.sahay.models.HelperModel;
 
 import java.util.List;
@@ -48,6 +50,13 @@ public class HelperAdapter extends RecyclerView.Adapter<HelperAdapter.ViewHolder
                 .placeholder(R.drawable.ic_launcher_background)
                 .error(R.drawable.ic_launcher_background)
                 .into(holder.binding.helperImage);
+        
+        holder.binding.viewButton.setOnClickListener(v -> {
+            Intent intent = new Intent(v.getContext(), HelperProfileActivity.class);
+            intent.putExtra("helperId", helper.getHelperId());
+            intent.putExtra("userType", "customer");
+            v.getContext().startActivity(intent);
+        });
     }
 
     @Override

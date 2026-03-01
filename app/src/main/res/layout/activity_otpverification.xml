@@ -100,7 +100,7 @@
             android:gravity="center"
             android:inputType="number"
             android:maxLength="1"
-            android:text="-"
+            android:hint="-"
             android:textSize="24sp" />
 
         <EditText
@@ -113,7 +113,7 @@
             android:gravity="center"
             android:inputType="number"
             android:maxLength="1"
-            android:text="-"
+            android:hint="-"
             android:textSize="24sp" />
 
         <EditText
@@ -126,7 +126,7 @@
             android:gravity="center"
             android:inputType="number"
             android:maxLength="1"
-            android:text="-"
+            android:hint="-"
             android:textSize="24sp" />
 
         <EditText
@@ -138,7 +138,7 @@
             android:gravity="center"
             android:inputType="number"
             android:maxLength="1"
-            android:text="-"
+            android:hint="-"
             android:textSize="24sp" />
 
     </LinearLayout>

@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.TextView;
@@ -25,8 +26,11 @@ import com.example.sahay.utils.BookingStatus;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
 
 public class CustomerDashboardActivity extends AppCompatActivity {
+    private ListenerRegistration otpListener;
+    private boolean isOtpDialogShowing = false;
     ActivityCustomerDashboardBinding binding;
     FirebaseFirestore db;
     @Override
@@ -97,27 +101,38 @@ public class CustomerDashboardActivity extends AppCompatActivity {
     }
 
     private void otpNotification() {
-        String uid = FirebaseAuth.getInstance().getUid();
 
-        db.collection("bookings")
+        String uid = FirebaseAuth.getInstance().getUid();
+        if (uid == null) return;
+
+        otpListener = db.collection("bookings")
                 .whereEqualTo("customerId", uid)
                 .whereEqualTo("status", BookingStatus.COMPLETION_REQUESTED.getValue())
                 .addSnapshotListener((snapshots, error) -> {
 
-                    if (snapshots != null && !snapshots.isEmpty()) {
+                    if (error != null || snapshots == null || snapshots.isEmpty()) {
+                        return;
+                    }
 
-                        for (DocumentSnapshot doc : snapshots.getDocuments()) {
+                    for (DocumentSnapshot doc : snapshots.getDocuments()) {
 
-                            Long otp = doc.getLong("otp");
-                            if (otp != null) {
-                                showOtpDialog(String.valueOf(otp));
-                            }
-                        }
+                        String bookingId = doc.getId();
+                        // Fetch OTP from otpVerification collection
+                        db.collection("otpVerification").document(bookingId).get()
+                                .addOnSuccessListener(otpDoc -> {
+                                    if (otpDoc.exists()) {
+                                        Long otp = otpDoc.getLong("otp");
+                                        if (otp != null) {
+                                            showOtpDialog(String.valueOf(otp));
+                                        }
+                                    }
+                                });
                     }
                 });
     }
 
     private void showOtpDialog(String otp) {
+        Log.d("OTP_DEBUG", "Listener triggered");
         Dialog dialog = new Dialog(this);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_otp_notification);
@@ -125,13 +140,21 @@ public class CustomerDashboardActivity extends AppCompatActivity {
 
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            dialog.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+            dialog.getWindow().setLayout(
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.WRAP_CONTENT
+            );
         }
 
         TextView otpText = dialog.findViewById(R.id.otp_text);
         otpText.setText(otp);
 
-        dialog.findViewById(R.id.close_button).setOnClickListener(v -> dialog.dismiss());
+        dialog.findViewById(R.id.close_button).setOnClickListener(v -> {
+            dialog.dismiss();
+            isOtpDialogShowing = false;
+        });
+
+        dialog.setOnDismissListener(d -> isOtpDialogShowing = false);
 
         dialog.show();
     }
@@ -141,6 +164,15 @@ public class CustomerDashboardActivity extends AppCompatActivity {
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.fragment_container, fragment)
                     .commit();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+
+        if (otpListener != null) {
+            otpListener.remove();
         }
     }
 }

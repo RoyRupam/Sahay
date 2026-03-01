@@ -60,6 +60,7 @@ public class QueueAdapter extends RecyclerView.Adapter<QueueAdapter.ViewHolder> 
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(v.getContext(), HelperProfileActivity.class);
             intent.putExtra("helperId", helper.getHelperId());
+            intent.putExtra("userType", "admin");
             v.getContext().startActivity(intent);
         });
     }
