@@ -49,6 +49,7 @@ public class ChooseServiceActivity extends AppCompatActivity {
         chooseServiceAdapter = new ChooseServiceAdapter(servicesList, false, service -> {
             // Update bottom panel when a service is selected
             binding.bottomBar.setVisibility(View.VISIBLE);
+            binding.servicesLayout.setBottom(binding.bottomBar.getTop());
             binding.selectedServicesText.setText(service.getName() + " - ₹" + service.getPrice());
         });
 

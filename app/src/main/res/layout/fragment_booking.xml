@@ -85,8 +85,21 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tab_container" />
 
+    <TextView
+        android:id="@+id/no_booking_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="No Bookings were found"
+        android:textColor="@android:color/black"
+        android:textSize="16sp"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/top_label" />
+
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/requested_bookings_recycler_view"
+        android:id="@+id/bookings_recycler_view"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -103,7 +116,7 @@
         app:cardCornerRadius="12dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/requested_bookings_recycler_view">
+        app:layout_constraintTop_toBottomOf="@id/bookings_recycler_view">
 
         <LinearLayout
             android:layout_width="match_parent"

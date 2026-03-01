@@ -1,6 +1,8 @@
 package com.example.sahay.adapters;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,18 +11,29 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.example.sahay.R;
 import com.example.sahay.booking.BookingDetailActivity;
 import com.example.sahay.databinding.ItemBookingCardBinding;
-import com.example.sahay.models.Booking;
+import com.example.sahay.models.BookingModel;
+import com.example.sahay.models.ServiceModel;
+import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.text.SimpleDateFormat;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHolder> {
 
-    private final List<Booking> bookings;
+    private final List<BookingModel> bookings;
+    private final FirebaseFirestore db = FirebaseFirestore.getInstance();
+    private int expandedPosition = -1;
+    private final SimpleDateFormat dateFormat = new SimpleDateFormat("EEE, dd MMM", Locale.getDefault());
+    private final SimpleDateFormat timeFormat = new SimpleDateFormat("hh:mm a", Locale.getDefault());
 
-    public BookingAdapter(List<Booking> bookings) {
+    public BookingAdapter(List<BookingModel> bookings) {
         this.bookings = bookings;
     }
 
@@ -33,39 +46,106 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHold
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Booking booking = bookings.get(position);
-        holder.binding.bookingTitle.setText(booking.getTitle());
-        holder.binding.bookingDate.setText(booking.getDate());
-        holder.binding.bookingTime.setText(booking.getTime());
-        holder.binding.statusText.setText(booking.getStatus());
+        BookingModel booking = bookings.get(position);
+        
+        // Fetch Service details using foreign key serviceId
+        if (booking.getServiceId() != null) {
+            db.collection("services").document(booking.getServiceId())
+                    .get()
+                    .addOnSuccessListener(documentSnapshot -> {
+                        if (documentSnapshot.exists()) {
+                            ServiceModel service = documentSnapshot.toObject(ServiceModel.class);
+                            if (service != null) {
+                                holder.binding.bookingTitle.setText(service.getName());
+                                Glide.with(holder.itemView.getContext())
+                                        .load(service.getImage())
+                                        .placeholder(R.drawable.edit_text_background)
+                                        .into(holder.binding.bookingIcon);
+                            }
+                        }
+                    });
+        }
 
-        if (booking.getStatus().equals("PENDING")) {
+        // Format Date and Time
+        if (booking.getStartTime() != null) {
+            holder.binding.bookingDate.setText(dateFormat.format(booking.getStartTime().toDate()));
+            String start = timeFormat.format(booking.getStartTime().toDate());
+            String end = booking.getEndTime() != null ? timeFormat.format(booking.getEndTime().toDate()) : "";
+            holder.binding.bookingTime.setText(start + " - " + end);
+        }
+
+        // Request time relative (Simplified)
+        if (booking.getCreatedAt() != null) {
+            long diff = System.currentTimeMillis() - booking.getCreatedAt().toDate().getTime();
+            long minutes = diff / (1000 * 60);
+            if (minutes < 60) {
+                holder.binding.bookingRequestTime.setText("Request sent " + minutes + "m ago");
+            } else {
+                long hours = minutes / 60;
+                holder.binding.bookingRequestTime.setText("Request sent " + hours + "h ago");
+            }
+        }
+
+        String status = booking.getStatus() != null ? booking.getStatus().toUpperCase() : "PENDING";
+        holder.binding.statusText.setText(status);
+
+        if (status.equals("PENDING")) {
             holder.binding.statusText.setBackgroundResource(R.drawable.status_pending_bg);
             holder.binding.statusText.setTextColor(Color.parseColor("#B45309"));
         }
-        else if (booking.getStatus().equals("CONFIRMED")) {
+        else if (status.equals("CONFIRMED") || status.equals("APPROVED")) {
             holder.binding.statusText.setBackgroundResource(R.drawable.status_confirmed_bg);
             holder.binding.statusText.setTextColor(Color.parseColor("#1D4ED8"));
         }
-        else if (booking.getStatus().equals("COMPLETED")) {
+        else if (status.equals("COMPLETED")) {
             holder.binding.statusText.setBackgroundResource(R.drawable.status_completed_bg);
             holder.binding.statusText.setTextColor(Color.parseColor("#047857"));
         }
 
-        boolean isExpanded = booking.isExpanded();
-        holder.binding.expandableLayout.setVisibility(isExpanded ? View.VISIBLE : View.GONE);
-
         holder.itemView.setOnClickListener(v -> {
-            booking.setExpanded(!isExpanded);
-            notifyItemChanged(position);
+            int currentPos = holder.getAdapterPosition();
+            if (expandedPosition == currentPos) {
+                expandedPosition = -1;
+            } else {
+                expandedPosition = currentPos;
+            }
+            notifyDataSetChanged();
         });
 
+        holder.binding.expandableLayout.setVisibility(
+                expandedPosition == holder.getAdapterPosition() ? View.VISIBLE : View.GONE
+        );
+
         holder.binding.viewDetailsButton.setOnClickListener(v -> {
-            holder.itemView.getContext().startActivity(new Intent(holder.itemView.getContext(), BookingDetailActivity.class));
+            Intent intent = new Intent(holder.itemView.getContext(), BookingDetailActivity.class);
+            intent.putExtra("bookingId", booking.getBookingId());
+            holder.itemView.getContext().startActivity(intent);
         });
 
         holder.binding.cancelButton.setOnClickListener(v -> {
-            // Handle cancel button click
+            int currentPos = holder.getAdapterPosition();
+            if (currentPos == RecyclerView.NO_POSITION) return;
+
+            String bookingId = bookings.get(currentPos).getBookingId();
+            Context context = holder.itemView.getContext();
+
+            // Store in SharedPreferences
+            SharedPreferences prefs = context.getSharedPreferences("SahayPrefs", Context.MODE_PRIVATE);
+            Set<String> rejectedIds = new HashSet<>(prefs.getStringSet("rejected_booking_ids", new HashSet<>()));
+            rejectedIds.add(bookingId);
+            prefs.edit().putStringSet("rejected_booking_ids", rejectedIds).apply();
+
+            // Remove from list and update UI
+            bookings.remove(currentPos);
+            notifyItemRemoved(currentPos);
+            notifyItemRangeChanged(currentPos, bookings.size());
+
+            // Adjust expandedPosition if necessary
+            if (expandedPosition == currentPos) {
+                expandedPosition = -1;
+            } else if (expandedPosition > currentPos) {
+                expandedPosition--;
+            }
         });
     }
 

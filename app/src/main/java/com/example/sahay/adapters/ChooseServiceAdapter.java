@@ -56,7 +56,7 @@ public class ChooseServiceAdapter extends RecyclerView.Adapter<ChooseServiceAdap
                 holder.binding.getRoot().setStrokeWidth(4);
             } else {
                 holder.binding.getRoot().setStrokeColor(Color.TRANSPARENT);
-                holder.binding.getRoot().setStrokeWidth(0);
+                holder.binding.getRoot().setStrokeWidth(1);
             }
         }
 

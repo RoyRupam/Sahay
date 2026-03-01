@@ -1,8 +1,10 @@
 package com.example.sahay.helper;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -12,6 +14,7 @@ import androidx.fragment.app.Fragment;
 import com.example.sahay.R;
 import com.example.sahay.chat.ChatFragment;
 import com.example.sahay.booking.BookingFragment;
+import com.example.sahay.customer.CustomerHomeFragment;
 import com.example.sahay.customer.CustomerProfileFragment;
 import com.example.sahay.databinding.ActivityHelperDashboardBinding;
 
@@ -47,9 +50,33 @@ public class HelperDashboardActivity extends AppCompatActivity {
             return true;
         });
 
-        if (savedInstanceState == null) {
-            loadFragment(new HelperHomeFragment());
+        handleNavigationIntent(getIntent());
+
+        if (savedInstanceState == null
+                && !getIntent().getBooleanExtra("startChatFragment", false)
+                && !getIntent().getBooleanExtra("startBookingFragment", false)) {
+
+            loadFragment(new CustomerHomeFragment());
             binding.bottomNav.setSelectedItemId(R.id.nav_home);
+        }
+    }
+
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent); // Important!
+        handleNavigationIntent(intent);
+    }
+
+    private void handleNavigationIntent(Intent intent) {
+
+        if (intent.getBooleanExtra("startChatFragment", false)) {
+            loadFragment(new ChatFragment());
+            binding.bottomNav.setSelectedItemId(R.id.nav_chat);
+
+        } else if (intent.getBooleanExtra("startBookingFragment", false)) {
+            loadFragment(new BookingFragment());
+            binding.bottomNav.setSelectedItemId(R.id.nav_bookings);
         }
     }
 

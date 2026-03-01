@@ -72,6 +72,7 @@
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@color/white"
                     android:padding="16dp">
 
                     <TextView
@@ -150,36 +151,50 @@
                         android:id="@+id/date_time_icon"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:layout_marginTop="16dp"
                         android:background="@drawable/edit_text_background"
                         android:padding="8dp"
                         android:src="@android:drawable/ic_menu_today"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/divider_order1" />
+                        app:layout_constraintTop_toBottomOf="@id/divider_order1"
+                        app:layout_constraintBottom_toTopOf="@id/divider_order2"/>
 
                     <TextView
                         android:id="@+id/date_time_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
                         android:layout_marginStart="16dp"
                         android:text="DATE &amp; TIME"
                         android:textColor="@android:color/darker_gray"
                         android:textSize="12sp"
                         app:layout_constraintStart_toEndOf="@id/date_time_icon"
-                        app:layout_constraintTop_toTopOf="@id/date_time_icon" />
+                        app:layout_constraintTop_toTopOf="@id/divider_order1" />
 
                     <TextView
-                        android:id="@+id/date_time_value"
+                        android:id="@+id/booking_date_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="16dp"
                         android:layout_marginTop="4dp"
-                        android:text="Oct 24, 2023 | 10:00 AM"
+                        android:text="Oct 24, 2023"
                         android:textColor="@android:color/black"
                         android:textSize="16sp"
                         android:textStyle="bold"
                         app:layout_constraintStart_toEndOf="@id/date_time_icon"
                         app:layout_constraintTop_toBottomOf="@id/date_time_label" />
+
+                    <TextView
+                        android:id="@+id/booking_time_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginTop="4dp"
+                        android:text="10:00 AM"
+                        android:textColor="@android:color/black"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        app:layout_constraintStart_toEndOf="@id/date_time_icon"
+                        app:layout_constraintTop_toBottomOf="@id/booking_date_value" />
 
                     <View
                         android:id="@+id/divider_order2"
@@ -189,7 +204,7 @@
                         android:background="?android:attr/listDivider"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/date_time_value" />
+                        app:layout_constraintTop_toBottomOf="@id/booking_time_value" />
 
                     <ImageView
                         android:id="@+id/location_icon"
@@ -206,16 +221,17 @@
                         android:id="@+id/location_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
                         android:layout_marginStart="16dp"
                         android:text="LOCATION"
                         android:textColor="@android:color/darker_gray"
                         android:textSize="12sp"
                         app:layout_constraintStart_toEndOf="@id/location_icon"
-                        app:layout_constraintTop_toTopOf="@id/location_icon" />
+                        app:layout_constraintTop_toTopOf="@id/divider_order2" />
 
                     <TextView
                         android:id="@+id/location_value"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="16dp"
                         android:layout_marginTop="4dp"
@@ -223,7 +239,10 @@
                         android:textColor="@android:color/black"
                         android:textSize="16sp"
                         android:textStyle="bold"
+                        android:maxLines="3"
+                        android:ellipsize="end"
                         app:layout_constraintStart_toEndOf="@id/location_icon"
+                        app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/location_label" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
@@ -244,6 +263,7 @@
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@color/white"
                     android:padding="16dp">
 
                     <TextView
@@ -258,22 +278,39 @@
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <TextView
-                        android:id="@+id/cleaning_service_label"
+                        android:id="@+id/payment_method_name"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:text="Cleaning Service (4h × ₹250)"
+                        android:text="Payment Method"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/bill_details_title" />
+                        app:layout_constraintTop_toBottomOf="@+id/bill_details_title" />
 
                     <TextView
-                        android:id="@+id/cleaning_service_price"
+                        android:id="@+id/payment_method"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Cash"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="@+id/payment_method_name" />
+
+                    <TextView
+                        android:id="@+id/service_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Cleaning Service (4h × ₹250)"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/payment_method" />
+
+                    <TextView
+                        android:id="@+id/service_price_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="₹1000.00"
                         android:textColor="@android:color/black"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="@id/cleaning_service_label" />
+                        app:layout_constraintTop_toTopOf="@id/service_label" />
 
                     <TextView
                         android:id="@+id/platform_fee_label"
@@ -282,7 +319,7 @@
                         android:layout_marginTop="8dp"
                         android:text="Platform Service Fee"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/cleaning_service_label" />
+                        app:layout_constraintTop_toBottomOf="@id/service_label" />
 
                     <TextView
                         android:id="@+id/platform_fee_price"
@@ -357,6 +394,7 @@
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@color/white"
                     android:padding="16dp">
 
                     <de.hdodenhof.circleimageview.CircleImageView
@@ -391,6 +429,29 @@
                         app:layout_constraintStart_toEndOf="@id/customer_profile_image"
                         app:layout_constraintTop_toBottomOf="@id/customer_name" />
 
+                    <ImageView
+                        android:id="@+id/customer_chat_icon"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/chat_icon_background"
+                        android:padding="8dp"
+                        android:src="@android:drawable/sym_action_chat"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/customer_call_icon"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <ImageView
+                        android:id="@+id/customer_call_icon"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/circle_blue_background"
+                        android:padding="8dp"
+                        android:src="@android:drawable/sym_action_call"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -408,6 +469,7 @@
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@color/white"
                     android:padding="16dp">
 
                     <de.hdodenhof.circleimageview.CircleImageView
@@ -443,7 +505,7 @@
                         app:layout_constraintTop_toBottomOf="@id/helper_name" />
 
                     <ImageView
-                        android:id="@+id/chat_icon"
+                        android:id="@+id/helper_chat_icon"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:layout_marginEnd="8dp"
@@ -451,11 +513,11 @@
                         android:padding="8dp"
                         android:src="@android:drawable/sym_action_chat"
                         app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@id/call_icon"
+                        app:layout_constraintEnd_toStartOf="@id/helper_call_icon"
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <ImageView
-                        android:id="@+id/call_icon"
+                        android:id="@+id/helper_call_icon"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:background="@drawable/circle_blue_background"
@@ -469,114 +531,88 @@
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Feedback Section -->
-            <TextView
-                android:id="@+id/feedback_title"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/feedback_layout"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="Feedback"
-                android:textColor="@android:color/black"
-                android:textSize="18sp"
-                android:textStyle="bold"
+                android:orientation="vertical"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/helper_card" />
+                app:layout_constraintTop_toBottomOf="@id/helper_card" >
 
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/feedback_card"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="2dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/feedback_title">
+                <TextView
+                    android:id="@+id/feedback_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="Feedback"
+                    android:textColor="@android:color/black"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
 
-                <androidx.constraintlayout.widget.ConstraintLayout
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/feedback_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="16dp">
+                    android:layout_marginTop="8dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="2dp">
 
-                    <TextView
-                        android:id="@+id/rate_experience_label"
-                        android:layout_width="wrap_content"
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Rate your experience"
-                        android:textColor="@android:color/black"
-                        android:textSize="16sp"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        android:padding="16dp">
 
-                    <LinearLayout
-                        android:id="@+id/rating_stars_layout"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:orientation="horizontal"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/rate_experience_label">
+                        <TextView
+                            android:id="@+id/rate_experience_label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Rate your experience"
+                            android:textColor="@android:color/black"
+                            android:textSize="16sp"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
 
-                        <ImageView
-                            android:layout_width="30dp"
-                            android:layout_height="30dp"
-                            android:src="@android:drawable/btn_star_big_on"
-                            app:tint="#FFD700" />
+                        <RatingBar
+                            android:id="@+id/rating_stars_layout"
+                            style="?android:attr/ratingBarStyleIndicator"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@id/rate_experience_label" />
 
-                        <ImageView
-                            android:layout_width="30dp"
-                            android:layout_height="30dp"
-                            android:src="@android:drawable/btn_star_big_on"
-                            app:tint="#FFD700" />
+                        <EditText
+                            android:id="@+id/feedback_message_input"
+                            android:layout_width="0dp"
+                            android:layout_height="100dp"
+                            android:layout_marginTop="16dp"
+                            android:background="@drawable/edit_text_background"
+                            android:gravity="top"
+                            android:hint="Write an optional message about the service..."
+                            android:inputType="textMultiLine"
+                            android:padding="12dp"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@id/rating_stars_layout" />
 
-                        <ImageView
-                            android:layout_width="30dp"
-                            android:layout_height="30dp"
-                            android:src="@android:drawable/btn_star_big_on"
-                            app:tint="#FFD700" />
+                        <Button
+                            android:id="@+id/submit_feedback_button"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:background="@drawable/button_background"
+                            android:text="Submit Feedback"
+                            android:textColor="@android:color/white"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@id/feedback_message_input" />
 
-                        <ImageView
-                            android:layout_width="30dp"
-                            android:layout_height="30dp"
-                            android:src="@android:drawable/btn_star_big_on"
-                            app:tint="#C0C0C0" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
 
-                        <ImageView
-                            android:layout_width="30dp"
-                            android:layout_height="30dp"
-                            android:src="@android:drawable/btn_star_big_on"
-                            app:tint="#C0C0C0" />
+                </com.google.android.material.card.MaterialCardView>
 
-                    </LinearLayout>
-
-                    <EditText
-                        android:id="@+id/feedback_message_input"
-                        android:layout_width="0dp"
-                        android:layout_height="100dp"
-                        android:layout_marginTop="16dp"
-                        android:background="@drawable/edit_text_background"
-                        android:gravity="top"
-                        android:hint="Write an optional message about the service..."
-                        android:inputType="textMultiLine"
-                        android:padding="12dp"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/rating_stars_layout" />
-
-                    <Button
-                        android:id="@+id/submit_feedback_button"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:background="@drawable/button_background"
-                        android:text="Submit Feedback"
-                        android:textColor="@android:color/white"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/feedback_message_input" />
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-            </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/action_buttons_layout"
@@ -584,7 +620,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="16dp"
-                app:layout_constraintTop_toBottomOf="@+id/feedback_card"
+                app:layout_constraintTop_toBottomOf="@+id/feedback_layout"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent">
 
@@ -604,6 +640,14 @@
                     android:layout_marginBottom="8dp"
                     android:background="@drawable/status_confirmed_bg"
                     android:text="Confirm Booking" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/start_booking_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/status_completed_bg"
+                    android:text="Start Booking" />
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/complete_booking_button"
