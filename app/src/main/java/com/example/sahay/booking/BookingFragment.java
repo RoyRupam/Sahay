@@ -227,7 +227,6 @@ public class BookingFragment extends Fragment {
 
                                                     if (results[0] <= 10000) {
                                                         bookingList.add(booking);
-                                                        Log.d("DEBUG", "Distance: " + results[0]);
                                                     }
                                                 }
                                             }
@@ -239,7 +238,6 @@ public class BookingFragment extends Fragment {
                         }
                     });
         }
-        Log.d("DEBUG", "Total Pending: " + pendingBookings.size());
     }
 
     private void checkCompletion(int[] count, int total) {

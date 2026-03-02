@@ -44,16 +44,28 @@
         app:layout_constraintTop_toTopOf="@id/service_title" />
 
     <TextView
-        android:id="@+id/service_details"
+        android:id="@+id/service_time_slot"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
-        android:text="09:00 AM - 11:00 AM • Sector 45"
+        android:text="09:00 AM - 11:00 AM"
         android:textSize="14sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/service_icon_timeline"
         app:layout_constraintTop_toBottomOf="@id/service_title" />
+
+    <TextView
+        android:id="@+id/service_location"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:text="Service Location"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/service_icon_timeline"
+        app:layout_constraintTop_toBottomOf="@id/service_time_slot" />
 
     <LinearLayout
         android:id="@+id/action_buttons_layout"
@@ -64,7 +76,7 @@
         android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/service_icon_timeline"
-        app:layout_constraintTop_toBottomOf="@id/service_details">
+        app:layout_constraintTop_toBottomOf="@id/service_location">
 
         <Button
             android:id="@+id/call_button"

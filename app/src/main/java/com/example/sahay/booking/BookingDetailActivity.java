@@ -107,7 +107,6 @@ public class BookingDetailActivity extends AppCompatActivity {
                             fetchHelperDetails(currentBooking.getHelperId());
                         } else {
                             binding.helperCard.setVisibility(View.GONE);
-                            binding.participantsTitle.setVisibility(View.GONE);
                         }
                     }
                 });

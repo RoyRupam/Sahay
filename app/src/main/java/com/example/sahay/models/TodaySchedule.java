@@ -6,7 +6,6 @@ public class TodaySchedule {
     private final String location;
     private final String status;
     private final int serviceIcon;
-    private boolean isExpanded;
 
     public TodaySchedule(String serviceTitle, String time, String location, String status, int serviceIcon, boolean isExpanded) {
         this.serviceTitle = serviceTitle;
@@ -14,7 +13,6 @@ public class TodaySchedule {
         this.location = location;
         this.status = status;
         this.serviceIcon = serviceIcon;
-        this.isExpanded = isExpanded;
     }
 
     public String getServiceTitle() {
@@ -37,11 +35,4 @@ public class TodaySchedule {
         return serviceIcon;
     }
 
-    public boolean isExpanded() {
-        return isExpanded;
-    }
-
-    public void setExpanded(boolean expanded) {
-        isExpanded = expanded;
-    }
 }
