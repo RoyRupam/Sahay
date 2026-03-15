@@ -1,17 +1,20 @@
 package com.example.sahay.helper;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.bumptech.glide.Glide;
 import com.example.sahay.R;
+import com.example.sahay.customer.ScheduleBookingActivity;
 import com.example.sahay.databinding.ActivityHelperProfileBinding;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.JobDetails;
@@ -27,6 +30,7 @@ public class HelperProfileActivity extends AppCompatActivity {
     ActivityHelperProfileBinding binding;
     FirebaseFirestore db;
     HelperModel helper;
+    private boolean isDescriptionExpanded = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,7 +68,13 @@ public class HelperProfileActivity extends AppCompatActivity {
         }
 
         binding.backArrow.setOnClickListener(v -> finish());
-
+        
+        // Customer button
+        binding.bookNowButton.setOnClickListener(v -> {
+            handleBookNowClick();
+        });
+        
+        // Admin buttons
         binding.acceptHelperButton.setOnClickListener(v -> {
             updateHelperStatus(helper, UserStatus.APPROVED.getValue());
         });
@@ -76,6 +86,23 @@ public class HelperProfileActivity extends AppCompatActivity {
         binding.blockHelperButton.setOnClickListener(v -> {
             updateHelperStatus(helper, UserStatus.BLOCKED.getValue());
         });
+
+        binding.readMoreText.setOnClickListener(v -> toggleDescription());
+    }
+
+    private void toggleDescription() {
+        if (isDescriptionExpanded) {
+            // Collapse
+            binding.aboutText.setMaxLines(2);
+            binding.readMoreText.setText("Read More");
+            binding.readMoreText.setCompoundDrawablesWithIntrinsicBounds(0, 0, android.R.drawable.arrow_down_float, 0);
+        } else {
+            // Expand
+            binding.aboutText.setMaxLines(Integer.MAX_VALUE);
+            binding.readMoreText.setText("Read Less");
+            binding.readMoreText.setCompoundDrawablesWithIntrinsicBounds(0, 0, android.R.drawable.arrow_up_float, 0);
+        }
+        isDescriptionExpanded = !isDescriptionExpanded;
     }
 
     private void fetchHelperDetails(String helperId) {
@@ -122,6 +149,8 @@ public class HelperProfileActivity extends AppCompatActivity {
             binding.responseValue.setText("< " + jobDetails.getResponseTime() + " hr");
 
             binding.aboutText.setText(jobDetails.getJobDescription());
+            binding.aboutText.setMaxLines(2);
+            isDescriptionExpanded = false;
 
             // Skills Chips
             populateSkills(jobDetails.getWorkType());
@@ -161,8 +190,8 @@ public class HelperProfileActivity extends AppCompatActivity {
             for (String skill : skills) {
                 Chip chip = new Chip(this);
                 chip.setText(skill);
-                chip.setCheckable(false);
-                chip.setClickable(false);
+                chip.setCheckable(true);
+                chip.setClickable(true);
                 binding.skillsContainer.addView(chip);
             }
         }
@@ -179,6 +208,41 @@ public class HelperProfileActivity extends AppCompatActivity {
                 })
                 .addOnFailureListener(e -> {
                     Toast.makeText(getApplicationContext(), "Failed to update status: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    private void handleBookNowClick() {
+        int checkedChipId = binding.skillsContainer.getCheckedChipId();
+        if (checkedChipId == View.NO_ID) {
+            Toast.makeText(this, "Please select a service to proceed", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (helper == null) return;
+
+        Chip selectedChip = findViewById(checkedChipId);
+        String serviceName = selectedChip.getText().toString();
+
+        // Fetch service price from Firestore before navigating
+        db.collection("services").whereEqualTo("name", serviceName).limit(1).get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (!queryDocumentSnapshots.isEmpty()) {
+                        String serviceId = queryDocumentSnapshots.getDocuments().get(0).getId();
+                        Long priceLong = queryDocumentSnapshots.getDocuments().get(0).getLong("price");
+                        int price = (priceLong != null) ? priceLong.intValue() : 0;
+
+                        Intent intent = new Intent(this, ScheduleBookingActivity.class);
+                        intent.putExtra("helperId", helper.getHelperId());
+                        intent.putExtra("serviceId", serviceId);
+                        intent.putExtra("serviceName", serviceName);
+                        intent.putExtra("servicePrice", price);
+                        startActivity(intent);
+                    } else {
+                        Toast.makeText(this, "Service price not available", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
 }

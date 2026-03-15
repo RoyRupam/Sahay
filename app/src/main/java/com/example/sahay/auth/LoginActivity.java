@@ -61,12 +61,10 @@ public class LoginActivity extends AppCompatActivity {
 
         binding.registerCustomer.setOnClickListener(view -> {
             startActivity(new Intent(LoginActivity.this, CustomerRegistrationActivity.class));
-            finish();
         });
 
         binding.registerHelper.setOnClickListener(view -> {
             startActivity(new Intent(LoginActivity.this, HelperRegistrationActivity.class));
-            finish();
         });
     }
 

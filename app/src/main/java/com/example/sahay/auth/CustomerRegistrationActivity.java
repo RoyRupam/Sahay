@@ -215,7 +215,7 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
                     startActivity(new Intent(
                             CustomerRegistrationActivity.this,
                             CustomerDashboardActivity.class));
-                    finish();
+                    finishAffinity();
                 })
                 .addOnFailureListener(e -> {
                     FirebaseAuth.getInstance()

@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -178,7 +177,7 @@ public class BookingFragment extends Fragment {
                                         allPending.add(booking);
                                     }
                                 }
-
+                                allPending.removeIf(bookingModel -> bookingModel.getHelperId() != null && !bookingModel.getHelperId().equals(helperId));
                                 filterAndAddBookings(helper, allPending);
                             });
                 });
@@ -191,43 +190,39 @@ public class BookingFragment extends Fragment {
             return;
         }
 
+        List<String> helperSkills = helper.getJobDetails().getWorkType();
+        String helperCity = helper.getAddress() != null ? helper.getAddress().getCity() : null;
+        GeoPoint hLoc = helper.getLocation();
+
+        if (helperCity == null || hLoc == null || helperSkills == null || helperSkills.isEmpty()) {
+            updateUI();
+            return;
+        }
+
         final int[] processedCount = {0};
+        bookingList.clear();
         
         for (BookingModel booking : pendingBookings) {
             // Check if Service matches Helper's WorkTypes
             db.collection("services").document(booking.getServiceId()).get()
                     .addOnSuccessListener(serviceDoc -> {
                         ServiceModel service = serviceDoc.toObject(ServiceModel.class);
-                        List<String> helperSkills = helper.getJobDetails().getWorkType();
-
-                        Log.d("DEBUG", "Service matched for booking: " + booking.getBookingId());
                         
-                        if (service != null && helperSkills != null && helperSkills.contains(service.getName())) {
+                        if (service != null && helperSkills.contains(service.getName())) {
                             
                             // Check Customer Location and City
                             db.collection("customers").document(booking.getCustomerId()).get()
                                     .addOnSuccessListener(customerDoc -> {
                                         CustomerModel customer = customerDoc.toObject(CustomerModel.class);
-                                        if (customer != null && customer.getAddress() != null && helper.getAddress() != null) {
-                                            
-                                            // City Filter
-                                            if (customer.getAddress().getCity().equalsIgnoreCase(helper.getAddress().getCity())) {
-                                                
-                                                // Distance Filter (10 km)
+                                        if (customer != null && customer.getAddress() != null &&
+                                                helperCity.equalsIgnoreCase(customer.getAddress().getCity())) {
+                                            GeoPoint cLoc = customer.getLocation();
+                                            if (cLoc != null) {
                                                 float[] results = new float[1];
-                                                GeoPoint hLoc = helper.getLocation();
-                                                GeoPoint cLoc = customer.getLocation();
-                                                
-                                                if (hLoc != null && cLoc != null) {
-                                                    Location.distanceBetween(
-                                                            hLoc.getLatitude(), hLoc.getLongitude(),
-                                                            cLoc.getLatitude(), cLoc.getLongitude(),
-                                                            results
-                                                    );
-
-                                                    if (results[0] <= 10000) {
-                                                        bookingList.add(booking);
-                                                    }
+                                                Location.distanceBetween(hLoc.getLatitude(), hLoc.getLongitude(),
+                                                        cLoc.getLatitude(), cLoc.getLongitude(), results);
+                                                if (results[0] <= 10000) {
+                                                    bookingList.add(booking);
                                                 }
                                             }
                                         }

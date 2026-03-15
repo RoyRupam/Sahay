@@ -30,7 +30,7 @@ public class ScheduleBookingActivity extends AppCompatActivity {
     ActivityScheduleBookingBinding binding;
     private String selectedTimeSlot = "";
     private long selectedDateMillis;
-    
+    private String helperId = "";
     private String serviceId = "";
     private String serviceName = "";
     private int hourlyRate = 0;
@@ -57,6 +57,7 @@ public class ScheduleBookingActivity extends AppCompatActivity {
             return insets;
         });
 
+        helperId = getIntent().getStringExtra("helperId");
         serviceId = getIntent().getStringExtra("serviceId");
         serviceName = getIntent().getStringExtra("serviceName");
         hourlyRate = getIntent().getIntExtra("servicePrice", 0);
@@ -118,7 +119,7 @@ public class ScheduleBookingActivity extends AppCompatActivity {
             BookingModel booking = new BookingModel(
                     bookingId,
                     customerId,
-                    null,
+                    (helperId != null && !helperId.isEmpty()) ? helperId : null,
                     serviceId,
                     startTime,
                     endTime,

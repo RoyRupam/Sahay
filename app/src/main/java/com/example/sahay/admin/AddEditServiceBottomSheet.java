@@ -222,12 +222,12 @@ public class AddEditServiceBottomSheet extends BottomSheetDialogFragment {
             RequestBody preset =
                     RequestBody.create(MediaType.parse("text/plain"), "ImageStorage");
 
-            String uniqueId = "sahay/services/" + UUID.randomUUID().toString();
+            String uniqueId = UUID.randomUUID().toString();
 
             RequestBody publicId =
                     RequestBody.create(
                             MediaType.parse("text/plain"),
-                            uniqueId
+                            "sahay/services/" + uniqueId
                     );
 
             Call<CloudinaryResponse> call =

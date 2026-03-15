@@ -79,34 +79,7 @@ public class TimeSelectionBottomSheet extends BottomSheetDialogFragment {
     }
 
     private void populateTimeSlots() {
-        List<String> slots = new ArrayList<>();
-        if ("Morning".equalsIgnoreCase(windowType)) {
-            slots.add("08:00 AM");
-            slots.add("08:30 AM");
-            slots.add("09:00 AM");
-            slots.add("09:30 AM");
-            slots.add("10:00 AM");
-            slots.add("10:30 AM");
-            slots.add("11:00 AM");
-            slots.add("11:30 AM");
-        } else if ("Afternoon".equalsIgnoreCase(windowType)) {
-            slots.add("12:00 PM");
-            slots.add("12:30 PM");
-            slots.add("01:00 PM");
-            slots.add("01:30 PM");
-            slots.add("02:00 PM");
-            slots.add("02:30 PM");
-            slots.add("03:00 PM");
-            slots.add("03:30 PM");
-        } else if ("Evening".equalsIgnoreCase(windowType)) {
-            slots.add("04:00 PM");
-            slots.add("04:30 PM");
-            slots.add("05:00 PM");
-            slots.add("05:30 PM");
-            slots.add("06:00 PM");
-            slots.add("06:30 PM");
-            slots.add("07:00 PM");
-        }
+        List<String> slots = getSlots();
 
         Calendar now = Calendar.getInstance();
         Calendar selectedDate = Calendar.getInstance();
@@ -153,6 +126,39 @@ public class TimeSelectionBottomSheet extends BottomSheetDialogFragment {
 
             binding.timeChipGroup.addView(chip);
         }
+    }
+
+    @NonNull
+    private List<String> getSlots() {
+        List<String> slots = new ArrayList<>();
+        if ("Morning".equalsIgnoreCase(windowType)) {
+            slots.add("08:00 AM");
+            slots.add("08:30 AM");
+            slots.add("09:00 AM");
+            slots.add("09:30 AM");
+            slots.add("10:00 AM");
+            slots.add("10:30 AM");
+            slots.add("11:00 AM");
+            slots.add("11:30 AM");
+        } else if ("Afternoon".equalsIgnoreCase(windowType)) {
+            slots.add("12:00 PM");
+            slots.add("12:30 PM");
+            slots.add("01:00 PM");
+            slots.add("01:30 PM");
+            slots.add("02:00 PM");
+            slots.add("02:30 PM");
+            slots.add("03:00 PM");
+            slots.add("03:30 PM");
+        } else if ("Evening".equalsIgnoreCase(windowType)) {
+            slots.add("04:00 PM");
+            slots.add("04:30 PM");
+            slots.add("05:00 PM");
+            slots.add("05:30 PM");
+            slots.add("06:00 PM");
+            slots.add("06:30 PM");
+            slots.add("07:00 PM");
+        }
+        return slots;
     }
 
     @Override

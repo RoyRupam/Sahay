@@ -34,6 +34,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class HelperHomeFragment extends Fragment {
 
@@ -62,6 +63,7 @@ public class HelperHomeFragment extends Fragment {
         fetchHelperData();
         fetchAvailableRequests();
         fetchTodayJobStats();
+        fetchWeeklyEarnings();
         fetchTodaySchedule();
     }
 
@@ -157,6 +159,36 @@ public class HelperHomeFragment extends Fragment {
                 });
     }
 
+    private void fetchWeeklyEarnings() {
+        if (mAuth.getCurrentUser() == null) return;
+        String helperId = mAuth.getCurrentUser().getUid();
+
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.DAY_OF_WEEK, cal.getFirstDayOfWeek());
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        Date startOfWeek = cal.getTime();
+
+        db.collection("bookings")
+                .whereEqualTo("helperId", helperId)
+                .whereEqualTo("status", BookingStatus.COMPLETED.getValue())
+                .whereGreaterThanOrEqualTo("startTime", new Timestamp(startOfWeek))
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (binding == null) return;
+                    double totalEarnings = 0;
+                    int platformFee = 15;
+                    
+                    for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+                        BookingModel booking = doc.toObject(BookingModel.class);
+                        totalEarnings += (booking.getTotalAmount() - platformFee);
+                    }
+                    
+                    binding.weeklyEarningsAmount.setText(String.format(Locale.getDefault(), "₹%.0f", totalEarnings));
+                });
+    }
+
     private void fetchTodaySchedule() {
         if (mAuth.getCurrentUser() == null) return;
         String helperId = mAuth.getCurrentUser().getUid();
@@ -216,6 +248,7 @@ public class HelperHomeFragment extends Fragment {
                                     for (QueryDocumentSnapshot doc : task.getResult()) {
                                         allPending.add(doc.toObject(BookingModel.class));
                                     }
+                                    allPending.removeIf(bookingModel -> bookingModel.getHelperId() != null && !bookingModel.getHelperId().equals(helperId));
                                     filterBookings(helper, allPending);
                                 }
                             });
@@ -228,6 +261,15 @@ public class HelperHomeFragment extends Fragment {
             return;
         }
 
+        List<String> helperSkills = helper.getJobDetails().getWorkType();
+        String helperCity = helper.getAddress() != null ? helper.getAddress().getCity() : null;
+        GeoPoint hLoc = helper.getLocation();
+
+        if (helperCity == null || hLoc == null || helperSkills == null || helperSkills.isEmpty()) {
+            updateUI();
+            return;
+        }
+
         final int[] processedCount = {0};
         pendingBookingsList.clear();
 
@@ -235,33 +277,33 @@ public class HelperHomeFragment extends Fragment {
             db.collection("services").document(booking.getServiceId()).get()
                     .addOnSuccessListener(serviceDoc -> {
                         ServiceModel service = serviceDoc.toObject(ServiceModel.class);
-                        List<String> helperSkills = helper.getJobDetails().getWorkType();
 
-                        if (service != null && helperSkills != null && helperSkills.contains(service.getName())) {
+                        if (service != null && helperSkills.contains(service.getName())) {
                             db.collection("customers").document(booking.getCustomerId()).get()
                                     .addOnSuccessListener(customerDoc -> {
                                         CustomerModel customer = customerDoc.toObject(CustomerModel.class);
-                                        if (customer != null && customer.getAddress() != null && helper.getAddress() != null) {
-                                            if (customer.getAddress().getCity().equalsIgnoreCase(helper.getAddress().getCity())) {
-                                                GeoPoint hLoc = helper.getLocation();
-                                                GeoPoint cLoc = customer.getLocation();
-                                                if (hLoc != null && cLoc != null) {
-                                                    float[] results = new float[1];
-                                                    Location.distanceBetween(hLoc.getLatitude(), hLoc.getLongitude(),
-                                                            cLoc.getLatitude(), cLoc.getLongitude(), results);
-
-                                                    if (results[0] <= 10000) {
-                                                        pendingBookingsList.add(booking);
-                                                    }
+                                        if (customer != null && customer.getAddress() != null &&
+                                                helperCity.equalsIgnoreCase(customer.getAddress().getCity())) {
+                                            GeoPoint cLoc = customer.getLocation();
+                                            if (cLoc != null) {
+                                                float[] results = new float[1];
+                                                Location.distanceBetween(hLoc.getLatitude(), hLoc.getLongitude(),
+                                                        cLoc.getLatitude(), cLoc.getLongitude(), results);
+                                                if (results[0] <= 10000) {
+                                                    pendingBookingsList.add(booking);
                                                 }
                                             }
                                         }
                                         checkCompletion(processedCount, pendingBookings.size());
-                                    });
+                                    })
+                                    .addOnFailureListener(e ->
+                                            checkCompletion(processedCount, pendingBookings.size()));
                         } else {
                             checkCompletion(processedCount, pendingBookings.size());
                         }
-                    });
+                    })
+                    .addOnFailureListener(e ->
+                        checkCompletion(processedCount, pendingBookings.size()));
         }
     }
 

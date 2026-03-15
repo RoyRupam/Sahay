@@ -115,7 +115,6 @@
                     android:layout_weight="1"
                     android:checkable="true"
                     app:cardCornerRadius="12dp"
-                    app:strokeColor="@color/blue"
                     app:strokeWidth="1dp">
 
                     <LinearLayout

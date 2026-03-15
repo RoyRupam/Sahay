@@ -31,8 +31,8 @@ public class HelperRegistrationSuccessActivity extends AppCompatActivity {
         });
 
         binding.backToLoginButton.setOnClickListener(view -> {
-            startActivity(new Intent(HelperRegistrationSuccessActivity.this, HelperDashboardActivity.class));
-            finish();
+            startActivity(new Intent(HelperRegistrationSuccessActivity.this, LoginActivity.class));
+            finishAffinity();
         });
     }
 }
