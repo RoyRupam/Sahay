@@ -102,6 +102,7 @@ public class BookingFragment extends Fragment {
                 .addOnSuccessListener(documentSnapshot -> {
                     if (documentSnapshot.exists()) {
                         userRole = documentSnapshot.getString("userType");
+                        adapter.setUserRole(userRole);
                         fetchBookings();
                     } else {
                         Toast.makeText(getContext(), "User profile not found", Toast.LENGTH_SHORT).show();
@@ -168,8 +169,7 @@ public class BookingFragment extends Fragment {
 
                                 SharedPreferences prefs = requireContext().getSharedPreferences("SahayPrefs", Context.MODE_PRIVATE);
                                 Set<String> rejectedIds = prefs.getStringSet("rejected_booking_ids", new HashSet<>());
-                                
-                                bookingList.clear();
+
                                 List<BookingModel> allPending = new ArrayList<>();
                                 for (QueryDocumentSnapshot doc : task.getResult()) {
                                     BookingModel booking = doc.toObject(BookingModel.class);

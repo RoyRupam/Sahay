@@ -26,7 +26,9 @@ public class CustomerProfileFragment extends Fragment {
         binding.logoutContainer.setOnClickListener(v -> {
             FirebaseAuth.getInstance().signOut();
             startActivity(new Intent(getContext(), LoginActivity.class));
-            getActivity().finishAffinity();
+            if(getActivity() != null) {
+                getActivity().finishAffinity();
+            }
         });
 
         return binding.getRoot();

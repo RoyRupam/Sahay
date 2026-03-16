@@ -1,5 +1,7 @@
 package com.example.sahay.helper;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -33,8 +35,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 public class HelperHomeFragment extends Fragment {
 
@@ -244,9 +248,15 @@ public class HelperHomeFragment extends Fragment {
                             .get()
                             .addOnCompleteListener(task -> {
                                 if (isAdded() && task.isSuccessful()) {
+                                    SharedPreferences prefs = requireContext().getSharedPreferences("SahayPrefs", Context.MODE_PRIVATE);
+                                    Set<String> rejectedIds = prefs.getStringSet("rejected_booking_ids", new HashSet<>());
+
                                     List<BookingModel> allPending = new ArrayList<>();
                                     for (QueryDocumentSnapshot doc : task.getResult()) {
-                                        allPending.add(doc.toObject(BookingModel.class));
+                                        BookingModel booking = doc.toObject(BookingModel.class);
+                                        if (!rejectedIds.contains(booking.getBookingId())) {
+                                            allPending.add(booking);
+                                        }
                                     }
                                     allPending.removeIf(bookingModel -> bookingModel.getHelperId() != null && !bookingModel.getHelperId().equals(helperId));
                                     filterBookings(helper, allPending);

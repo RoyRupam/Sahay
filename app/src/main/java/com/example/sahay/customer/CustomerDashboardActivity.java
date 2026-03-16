@@ -132,7 +132,6 @@ public class CustomerDashboardActivity extends AppCompatActivity {
     }
 
     private void showOtpDialog(String otp) {
-        Log.d("OTP_DEBUG", "Listener triggered");
         Dialog dialog = new Dialog(this);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_otp_notification);

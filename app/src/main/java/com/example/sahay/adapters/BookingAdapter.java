@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -17,6 +18,7 @@ import com.example.sahay.booking.BookingDetailActivity;
 import com.example.sahay.databinding.ItemBookingCardBinding;
 import com.example.sahay.models.BookingModel;
 import com.example.sahay.models.ServiceModel;
+import com.example.sahay.utils.BookingStatus;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.text.SimpleDateFormat;
@@ -30,11 +32,16 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHold
     private final List<BookingModel> bookings;
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private int expandedPosition = -1;
+    private String userRole;
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("EEE, dd MMM", Locale.getDefault());
     private final SimpleDateFormat timeFormat = new SimpleDateFormat("hh:mm a", Locale.getDefault());
 
     public BookingAdapter(List<BookingModel> bookings) {
         this.bookings = bookings;
+    }
+
+    public void setUserRole(String userRole) {
+        this.userRole = userRole;
     }
 
     @NonNull
@@ -93,7 +100,7 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHold
             holder.binding.statusText.setBackgroundResource(R.drawable.status_pending_bg);
             holder.binding.statusText.setTextColor(Color.parseColor("#B45309"));
         }
-        else if (status.equals("CONFIRMED") || status.equals("APPROVED")) {
+        else if (status.equals("CONFIRMED")) {
             holder.binding.statusText.setBackgroundResource(R.drawable.status_confirmed_bg);
             holder.binding.statusText.setTextColor(Color.parseColor("#1D4ED8"));
         }
@@ -126,16 +133,29 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHold
             int currentPos = holder.getAdapterPosition();
             if (currentPos == RecyclerView.NO_POSITION) return;
 
-            String bookingId = bookings.get(currentPos).getBookingId();
+            BookingModel currentBooking = bookings.get(currentPos);
+            String bookingId = currentBooking.getBookingId();
             Context context = holder.itemView.getContext();
 
-            // Store in SharedPreferences
-            SharedPreferences prefs = context.getSharedPreferences("SahayPrefs", Context.MODE_PRIVATE);
-            Set<String> rejectedIds = new HashSet<>(prefs.getStringSet("rejected_booking_ids", new HashSet<>()));
-            rejectedIds.add(bookingId);
-            prefs.edit().putStringSet("rejected_booking_ids", rejectedIds).apply();
+            if ("customer".equals(userRole)) {
+                db.collection("bookings").document(bookingId)
+                        .update("status", BookingStatus.CANCELLED.getValue())
+                        .addOnSuccessListener(aVoid -> {
+                            Toast.makeText(context, "Booking cancelled", Toast.LENGTH_SHORT).show();
+                        })
+                        .addOnFailureListener(e -> {
+                            Toast.makeText(context, "Failed to cancel: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        });
+            } else if ("helper".equals(userRole)) {
+                // Store in SharedPreferences
+                SharedPreferences prefs = context.getSharedPreferences("SahayPrefs", Context.MODE_PRIVATE);
+                Set<String> rejectedIds = new HashSet<>(prefs.getStringSet("rejected_booking_ids", new HashSet<>()));
+                rejectedIds.add(bookingId);
+                prefs.edit().putStringSet("rejected_booking_ids", rejectedIds).apply();
+                Toast.makeText(context, "Booking rejected", Toast.LENGTH_SHORT).show();
+            }
 
-            // Remove from list and update UI
+            // Common logic: Remove from list and update UI
             bookings.remove(currentPos);
             notifyItemRemoved(currentPos);
             notifyItemRangeChanged(currentPos, bookings.size());

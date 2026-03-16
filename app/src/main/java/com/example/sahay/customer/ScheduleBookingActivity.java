@@ -134,6 +134,9 @@ public class ScheduleBookingActivity extends AppCompatActivity {
                     .set(booking)
                     .addOnSuccessListener(aVoid -> {
                         Intent intent = new Intent(ScheduleBookingActivity.this, BookingSuccessActivity.class);
+                        intent.putExtra("serviceName", serviceName);
+                        intent.putExtra("servicePrice", totalAmount);
+                        intent.putExtra("serviceTime", startTime);
                         startActivity(intent);
                         finish();
                     })
