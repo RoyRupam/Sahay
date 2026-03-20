@@ -97,14 +97,17 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHold
         holder.binding.statusText.setText(status);
 
         if (status.equals("PENDING")) {
+            holder.binding.cancelButton.setVisibility(ViewGroup.VISIBLE);
             holder.binding.statusText.setBackgroundResource(R.drawable.status_pending_bg);
             holder.binding.statusText.setTextColor(Color.parseColor("#B45309"));
         }
         else if (status.equals("CONFIRMED")) {
+            holder.binding.cancelButton.setVisibility(ViewGroup.GONE);
             holder.binding.statusText.setBackgroundResource(R.drawable.status_confirmed_bg);
             holder.binding.statusText.setTextColor(Color.parseColor("#1D4ED8"));
         }
         else if (status.equals("COMPLETED")) {
+            holder.binding.cancelButton.setVisibility(ViewGroup.GONE);
             holder.binding.statusText.setBackgroundResource(R.drawable.status_completed_bg);
             holder.binding.statusText.setTextColor(Color.parseColor("#047857"));
         }

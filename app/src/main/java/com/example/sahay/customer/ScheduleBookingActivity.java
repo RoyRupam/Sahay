@@ -15,7 +15,6 @@ import com.example.sahay.R;
 import com.example.sahay.databinding.ActivityScheduleBookingBinding;
 import com.example.sahay.models.BookingModel;
 import com.example.sahay.utils.BookingStatus;
-import com.example.sahay.utils.UserStatus;
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -245,7 +244,7 @@ public class ScheduleBookingActivity extends AppCompatActivity {
     }
 
     private void showTimeSelection(String window) {
-        TimeSelectionBottomSheet bottomSheet = TimeSelectionBottomSheet.newInstance(window, selectedDateMillis);
+        TimeSelectionBottomSheet bottomSheet = TimeSelectionBottomSheet.newInstance(window, selectedDateMillis, helperId);
         bottomSheet.setOnTimeSelectedListener(time -> {
             selectedTimeSlot = time;
             updateSelectedCard(window);

@@ -226,6 +226,22 @@ public class BookingDetailActivity extends AppCompatActivity {
                 break;
         }
 
+        // Check if start button should be enabled prior to 30 minutes of booking time
+        if (binding.startBookingButton.getVisibility() == View.VISIBLE) {
+            long currentTime = System.currentTimeMillis();
+            long startTime = currentBooking.getStartTime().toDate().getTime();
+            long endTime = currentBooking.getEndTime().toDate().getTime();
+            long thirtyMinutesInMillis = 30 * 60 * 1000;
+
+            if (currentTime < (startTime - thirtyMinutesInMillis) || currentTime > endTime) {
+                binding.startBookingButton.setEnabled(false);
+                binding.startBookingButton.setAlpha(0.5f);
+            } else {
+                binding.startBookingButton.setEnabled(true);
+                binding.startBookingButton.setAlpha(1.0f);
+            }
+        }
+
         binding.confirmBookingButton.setOnClickListener(v -> updateBookingStatus(BookingStatus.CONFIRMED.getValue()));
         
         binding.startBookingButton.setOnClickListener(v -> updateBookingStatus(BookingStatus.ACTIVE.getValue()));

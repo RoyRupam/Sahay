@@ -10,12 +10,18 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.example.sahay.databinding.BottomSheetTimeSelectionBinding;
+import com.example.sahay.models.BookingModel;
+import com.example.sahay.utils.BookingStatus;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
+import com.google.firebase.Timestamp;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -27,16 +33,20 @@ public class TimeSelectionBottomSheet extends BottomSheetDialogFragment {
     private OnTimeSelectedListener listener;
     private String windowType;
     private long selectedDateMillis;
+    private String helperId;
+    private final List<BookingModel> existingBookings = new ArrayList<>();
+    private final FirebaseFirestore db = FirebaseFirestore.getInstance();
 
     public interface OnTimeSelectedListener {
         void onTimeSelected(String time);
     }
 
-    public static TimeSelectionBottomSheet newInstance(String windowType, long selectedDateMillis) {
+    public static TimeSelectionBottomSheet newInstance(String windowType, long selectedDateMillis, String helperId) {
         TimeSelectionBottomSheet fragment = new TimeSelectionBottomSheet();
         Bundle args = new Bundle();
         args.putString("windowType", windowType);
         args.putLong("selectedDateMillis", selectedDateMillis);
+        args.putString("helperId", helperId);
         fragment.setArguments(args);
         return fragment;
     }
@@ -59,9 +69,14 @@ public class TimeSelectionBottomSheet extends BottomSheetDialogFragment {
         if (getArguments() != null) {
             windowType = getArguments().getString("windowType");
             selectedDateMillis = getArguments().getLong("selectedDateMillis");
+            helperId = getArguments().getString("helperId");
         }
 
-        populateTimeSlots();
+        if (helperId != null && !helperId.isEmpty()) {
+            fetchHelperBookings();
+        } else {
+            populateTimeSlots();
+        }
 
         binding.confirmButton.setOnClickListener(v -> {
             int checkedId = binding.timeChipGroup.getCheckedChipId();
@@ -78,7 +93,40 @@ public class TimeSelectionBottomSheet extends BottomSheetDialogFragment {
         });
     }
 
+    private void fetchHelperBookings() {
+        Calendar cal = Calendar.getInstance();
+        cal.setTimeInMillis(selectedDateMillis);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        Timestamp startOfDay = new Timestamp(cal.getTime());
+
+        cal.add(Calendar.DAY_OF_MONTH, 1);
+        Timestamp endOfDay = new Timestamp(cal.getTime());
+
+        db.collection("bookings")
+                .whereEqualTo("helperId", helperId)
+                .whereIn("status", Arrays.asList(BookingStatus.CONFIRMED.getValue(), BookingStatus.ACTIVE.getValue()))
+                .whereGreaterThanOrEqualTo("startTime", startOfDay)
+                .whereLessThan("startTime", endOfDay)
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    existingBookings.clear();
+                    for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+                        existingBookings.add(doc.toObject(BookingModel.class));
+                    }
+                    populateTimeSlots();
+                })
+                .addOnFailureListener(e -> {
+                    populateTimeSlots();
+                });
+    }
+
     private void populateTimeSlots() {
+        if (binding == null) return;
+        binding.timeChipGroup.removeAllViews();
+        
         List<String> slots = getSlots();
 
         Calendar now = Calendar.getInstance();
@@ -96,32 +144,58 @@ public class TimeSelectionBottomSheet extends BottomSheetDialogFragment {
             chip.setCheckable(true);
             chip.setClickable(true);
 
-            if (isToday) {
-                try {
-                    Date slotTime = sdf.parse(slot);
-                    if (slotTime != null) {
-                        Calendar slotCal = Calendar.getInstance();
-                        slotCal.setTime(slotTime);
-                        
-                        // Set slotCal to today
-                        Calendar compareCal = Calendar.getInstance();
-                        compareCal.set(Calendar.HOUR_OF_DAY, slotCal.get(Calendar.HOUR_OF_DAY));
-                        compareCal.set(Calendar.MINUTE, slotCal.get(Calendar.MINUTE));
-                        compareCal.set(Calendar.SECOND, 0);
+            boolean isAvailable = true;
 
-                        // Current time + 30 mins buffer
+            try {
+                Date slotTime = sdf.parse(slot);
+                if (slotTime != null) {
+                    Calendar slotCal = Calendar.getInstance();
+                    slotCal.setTimeInMillis(selectedDateMillis);
+                    
+                    Calendar timeCal = Calendar.getInstance();
+                    timeCal.setTime(slotTime);
+                    
+                    slotCal.set(Calendar.HOUR_OF_DAY, timeCal.get(Calendar.HOUR_OF_DAY));
+                    slotCal.set(Calendar.MINUTE, timeCal.get(Calendar.MINUTE));
+                    slotCal.set(Calendar.SECOND, 0);
+                    slotCal.set(Calendar.MILLISECOND, 0);
+
+                    // Check if slot is in the past (if today)
+                    if (isToday) {
                         Calendar bufferCal = Calendar.getInstance();
                         bufferCal.add(Calendar.MINUTE, 30);
-
-                        if (compareCal.before(bufferCal)) {
-                            chip.setEnabled(false);
-                            chip.setAlpha(0.4f);
-                            chip.setCheckable(false);
+                        if (slotCal.before(bufferCal)) {
+                            isAvailable = false;
                         }
                     }
-                } catch (ParseException e) {
-                    e.printStackTrace();
+
+                    // Check if slot overlaps with existing bookings
+                    if (isAvailable) {
+                        for (BookingModel booking : existingBookings) {
+                            if (booking.getStartTime() != null && booking.getEndTime() != null) {
+                                long slotTimeMillis = slotCal.getTimeInMillis();
+                                long startMillis = booking.getStartTime().toDate().getTime();
+                                long endMillis = booking.getEndTime().toDate().getTime();
+                                // add buffer after booking
+                                endMillis += 30 * 60 * 1000; // 30 min travel buffer
+
+                                // If slot is inside [start, end]
+                                if (slotTimeMillis >= startMillis && slotTimeMillis < endMillis) {
+                                    isAvailable = false;
+                                    break;
+                                }
+                            }
+                        }
+                    }
                 }
+            } catch (ParseException e) {
+                e.printStackTrace();
+            }
+
+            if (!isAvailable) {
+                chip.setEnabled(false);
+                chip.setAlpha(0.4f);
+                chip.setCheckable(false);
             }
 
             binding.timeChipGroup.addView(chip);
