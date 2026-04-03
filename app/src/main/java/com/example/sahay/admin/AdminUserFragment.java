@@ -12,12 +12,16 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.example.sahay.adapters.UserAdapter;
 import com.example.sahay.customer.CustomerProfileActivity;
 import com.example.sahay.databinding.FragmentAdminUserBinding;
 import com.example.sahay.helper.HelperProfileActivity;
 import com.example.sahay.models.User;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,15 +29,16 @@ import java.util.List;
 public class AdminUserFragment extends Fragment implements UserAdapter.OnUserClickListener {
 
     private FragmentAdminUserBinding binding;
-    List<User> userList = new ArrayList<>();
-    UserAdapter adapter;
+    private FirebaseFirestore db;
+    private List<User> userList = new ArrayList<>();
+    private UserAdapter adapter;
     private String currentTab = "CUSTOMER";
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
         binding = FragmentAdminUserBinding.inflate(inflater, container, false);
+        db = FirebaseFirestore.getInstance();
 
         binding.tabCustomer.setSelected(true);
 
@@ -48,25 +53,40 @@ public class AdminUserFragment extends Fragment implements UserAdapter.OnUserCli
         super.onViewCreated(view, savedInstanceState);
 
         binding.usersRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-
-        userList.add(new User("Arjun Sharma", "+91 98765 43210"));
-        userList.add(new User("Priya Kapoor", "+91 87654 32109"));
-        userList.add(new User("Rahul Verma", "+91 76543 21098"));
-        userList.add(new User("Sonia Nair", "+91 95432 10987"));
-        userList.add(new User("Manish Kumar", "+91 91234 56789"));
-        userList.add(new User("Ishita Das", "+91 88888 77777"));
-
         adapter = new UserAdapter(userList, this);
         binding.usersRecyclerView.setAdapter(adapter);
+
+        fetchUsers();
     }
 
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        binding = null;
+    private void fetchUsers() {
+        String collection = currentTab.equals("CUSTOMER") ? "customers" : "helpers";
+        
+        db.collection(collection)
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (binding == null) return;
+                    if (task.isSuccessful()) {
+                        userList.clear();
+                        for (QueryDocumentSnapshot document : task.getResult()) {
+                            String id = document.getId();
+                            String name = document.getString("name");
+                            String phone = document.getString("phone");
+                            
+                            // Map Firestore document to User model
+                            User user = new User(id, name, phone);
+                            userList.add(user);
+                        }
+                        adapter.notifyDataSetChanged();
+                    } else {
+                        Toast.makeText(getContext(), "Error: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     private void selectTab(TextView selected) {
+        if (selected.isSelected()) return;
 
         binding.tabCustomer.setSelected(false);
         binding.tabHelper.setSelected(false);
@@ -76,21 +96,32 @@ public class AdminUserFragment extends Fragment implements UserAdapter.OnUserCli
         if (selected == binding.tabCustomer) {
             currentTab = "CUSTOMER";
             binding.recentUsersTitle.setText("RECENT CUSTOMERS");
-        } else if (selected == binding.tabHelper) {
+        } else {
             currentTab = "HELPER";
             binding.recentUsersTitle.setText("RECENT HELPERS");
         }
-
+        
+        fetchUsers();
     }
 
     @Override
     public void onUserClick(int position) {
+        User user = userList.get(position);
         Intent intent;
         if (currentTab.equals("CUSTOMER")) {
             intent = new Intent(getActivity(), CustomerProfileActivity.class);
+            intent.putExtra("customerId", user.getUserId());
         } else {
             intent = new Intent(getActivity(), HelperProfileActivity.class);
+            intent.putExtra("helperId", user.getUserId());
+            intent.putExtra("userType", "admin");
         }
         startActivity(intent);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }

@@ -28,7 +28,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Sahay Admin"
+                android:text="Admin"
                 android:textColor="@android:color/black"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -38,7 +38,7 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:layout_gravity="end"
-                android:src="@android:drawable/sym_def_app_icon" />
+                android:src="@drawable/profile_placeholder" />
 
             <ImageView
                 android:id="@+id/search_icon"
@@ -97,9 +97,10 @@
                             android:text="Active Bookings" />
 
                         <TextView
+                            android:id="@+id/active_bookings_count"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="1,240"
+                            android:text="0"
                             android:textColor="@android:color/black"
                             android:textSize="24sp"
                             android:textStyle="bold" />
@@ -125,9 +126,10 @@
                             android:text="Today's Revenue" />
 
                         <TextView
+                            android:id="@+id/today_revenue_text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="₹45k"
+                            android:text="₹0"
                             android:textColor="@android:color/black"
                             android:textSize="24sp"
                             android:textStyle="bold" />
@@ -180,7 +182,7 @@
                         android:paddingTop="4dp"
                         android:paddingEnd="8dp"
                         android:paddingBottom="4dp"
-                        android:text="Total: 18.2k"
+                        android:text="Total: 0"
                         android:textSize="12sp"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -198,7 +200,7 @@
                         android:id="@+id/customers_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="15k (82%)"
+                        android:text="0 (0%)"
                         android:textColor="#007AFF"
                         android:textStyle="bold"
                         app:layout_constraintEnd_toEndOf="parent"
@@ -210,7 +212,7 @@
                         android:layout_width="0dp"
                         android:layout_height="12dp"
                         android:layout_marginTop="4dp"
-                        android:progress="82"
+                        android:progress="0"
                         android:progressDrawable="@drawable/progress_bar_blue"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
@@ -221,7 +223,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Maids"
+                        android:text="Helpers"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/customers_progress" />
 
@@ -229,7 +231,7 @@
                         android:id="@+id/maids_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="3.2k (18%)"
+                        android:text="0 (0%)"
                         android:textColor="#4CAF50"
                         android:textStyle="bold"
                         app:layout_constraintEnd_toEndOf="parent"
@@ -241,7 +243,7 @@
                         android:layout_width="0dp"
                         android:layout_height="12dp"
                         android:layout_marginTop="4dp"
-                        android:progress="18"
+                        android:progress="0"
                         android:progressDrawable="@drawable/progress_bar_green"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"

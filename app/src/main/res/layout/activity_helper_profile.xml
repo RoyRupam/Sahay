@@ -64,7 +64,7 @@
                 android:layout_width="120dp"
                 android:layout_height="120dp"
                 android:layout_marginTop="16dp"
-                android:src="@android:drawable/sym_def_app_icon"
+                android:src="@drawable/profile_placeholder"
                 app:civ_border_color="#E0E0E0"
                 app:civ_border_width="2dp"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -146,6 +146,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:background="@color/white"
                         android:gravity="center"
                         android:orientation="vertical"
                         android:padding="16dp">
@@ -178,6 +179,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:background="@color/white"
                         android:gravity="center"
                         android:orientation="vertical"
                         android:padding="16dp">
@@ -209,6 +211,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:background="@color/white"
                         android:gravity="center"
                         android:orientation="vertical"
                         android:padding="16dp">
@@ -355,6 +358,7 @@
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@color/white"
                     android:padding="16dp">
 
                     <ImageView
@@ -400,7 +404,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="16dp"
-                        android:text="anita.sharma@example.com"
+                        android:text="name.surname@example.com"
                         android:textColor="@android:color/black"
                         android:textSize="16sp"
                         app:layout_constraintStart_toEndOf="@id/email_icon"
@@ -427,13 +431,16 @@
 
                     <TextView
                         android:id="@+id/address_text"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="16dp"
                         android:text="123, Sector 42, Gurgaon"
                         android:textColor="@android:color/black"
                         android:textSize="16sp"
+                        android:maxLines="3"
+                        android:ellipsize="end"
                         app:layout_constraintStart_toEndOf="@id/address_icon"
+                        app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="@id/address_icon" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>

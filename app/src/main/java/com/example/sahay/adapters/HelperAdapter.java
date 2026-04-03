@@ -47,8 +47,8 @@ public class HelperAdapter extends RecyclerView.Adapter<HelperAdapter.ViewHolder
 
         Glide.with(holder.itemView.getContext())
                 .load(helper.getProfileImage())
-                .placeholder(R.drawable.ic_launcher_background)
-                .error(R.drawable.ic_launcher_background)
+                .placeholder(R.drawable.profile_placeholder)
+                .error(R.drawable.profile_placeholder)
                 .into(holder.binding.helperImage);
         
         holder.binding.viewButton.setOnClickListener(v -> {

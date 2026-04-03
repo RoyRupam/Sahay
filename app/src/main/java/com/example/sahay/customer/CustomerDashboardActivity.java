@@ -5,7 +5,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
-import android.util.Log;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.TextView;
@@ -40,9 +40,24 @@ public class CustomerDashboardActivity extends AppCompatActivity {
 
         binding = ActivityCustomerDashboardBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
+
+            Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
+            boolean isKeyboardVisible = imeInsets.bottom > 0;
+
+            binding.bottomNav.setVisibility(isKeyboardVisible ? View.GONE : View.VISIBLE);
+            binding.fab.setVisibility(isKeyboardVisible ? View.GONE : View.VISIBLE);
+
+            int bottomSpace = 0;
+            if (isKeyboardVisible) {
+                bottomSpace = imeInsets.bottom;
+            }
+
+            binding.fragmentContainer.setPadding(0, 0, 0, bottomSpace);
+
             return insets;
         });
 

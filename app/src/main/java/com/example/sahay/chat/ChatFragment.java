@@ -1,5 +1,9 @@
 package com.example.sahay.chat;
 
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -9,6 +13,8 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -30,7 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ChatFragment extends Fragment {
-
+    private static final int CALL_PERMISSION_REQUEST_CODE = 101;
     private FragmentChatBinding binding;
     private FirebaseFirestore db;
     private FirebaseAuth mAuth;
@@ -40,6 +46,7 @@ public class ChatFragment extends Fragment {
     private List<ChatMessage> messages = new ArrayList<>();
     private ChatAdapter adapter;
     private ListenerRegistration chatListener;
+    private String phoneToCall = "";
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -90,7 +97,11 @@ public class ChatFragment extends Fragment {
                 .limit(1)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (binding == null) return;
                     if (!queryDocumentSnapshots.isEmpty()) {
+                        binding.activeChatContainer.setVisibility(View.VISIBLE);
+                        binding.inactiveChatContainer.setVisibility(View.GONE);
+                        
                         bookingId = queryDocumentSnapshots.getDocuments().get(0).getId();
                         BookingModel booking = queryDocumentSnapshots.getDocuments().get(0).toObject(BookingModel.class);
                         if (booking != null) {
@@ -98,9 +109,8 @@ public class ChatFragment extends Fragment {
                             listenForMessages();
                         }
                     } else {
-                        binding.messageEditText.setEnabled(false);
-                        binding.sendButton.setEnabled(false);
-                        binding.messageEditText.setHint("Chat only available for active bookings");
+                        binding.activeChatContainer.setVisibility(View.GONE);
+                        binding.inactiveChatContainer.setVisibility(View.VISIBLE);
                     }
                 });
     }
@@ -115,12 +125,15 @@ public class ChatFragment extends Fragment {
                     if (doc.exists()) {
                         String name = doc.getString("name");
                         String image = doc.getString("profileImage");
+                        String phone = doc.getString("phone");
                         
                         binding.profileName.setText(name);
                         Glide.with(this)
                                 .load(image)
                                 .placeholder(R.drawable.profile_placeholder)
                                 .into(binding.profileImage);
+
+                        binding.callIcon.setOnClickListener(v -> checkPermissionAndCall(phone));
                     }
                 });
     }
@@ -173,6 +186,37 @@ public class ChatFragment extends Fragment {
                 .addOnFailureListener(e -> {
                     Toast.makeText(getContext(), "Failed to send message", Toast.LENGTH_SHORT).show();
                 });
+    }
+
+    private void checkPermissionAndCall(String phoneNumber) {
+        if (phoneNumber == null || phoneNumber.isEmpty()) {
+            Toast.makeText(requireContext(), "Phone number not available", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        phoneToCall = phoneNumber;
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(requireActivity(), new String[]{Manifest.permission.CALL_PHONE}, CALL_PERMISSION_REQUEST_CODE);
+        } else {
+            makePhoneCall(phoneNumber);
+        }
+    }
+
+    private void makePhoneCall(String phoneNumber) {
+        Intent intent = new Intent(Intent.ACTION_CALL);
+        intent.setData(Uri.parse("tel:" + phoneNumber));
+        startActivity(intent);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == CALL_PERMISSION_REQUEST_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                makePhoneCall(phoneToCall);
+            } else {
+                Toast.makeText(requireContext(), "Permission DENIED", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     @Override

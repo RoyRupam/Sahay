@@ -1,6 +1,5 @@
 package com.example.sahay.admin;
 
-import android.content.Intent;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,15 +14,23 @@ import android.widget.Toast;
 import com.example.sahay.adapters.QueueAdapter;
 import com.example.sahay.adapters.ServiceAdapter;
 import com.example.sahay.databinding.FragmentAdminHomeBinding;
+import com.example.sahay.models.BookingModel;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.ServiceModel;
+import com.example.sahay.utils.BookingStatus;
 import com.example.sahay.utils.UserStatus;
+import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueActionListener {
 
@@ -60,8 +67,76 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        fetchBookingStats();
+        fetchUserDistribution();
         fetchPendingHelpers();
         fetchServicesFromFirestore();
+    }
+
+    private void fetchBookingStats() {
+        // Fetch confirmed and active bookings count
+        db.collection("bookings")
+                .whereIn("status", Arrays.asList(BookingStatus.CONFIRMED.getValue(), BookingStatus.ACTIVE.getValue()))
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (binding != null) {
+                        binding.activeBookingsCount.setText(String.valueOf(queryDocumentSnapshots.size()));
+                    }
+                });
+
+        // Fetch today's revenue
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        Date startOfToday = cal.getTime();
+
+        db.collection("bookings")
+                .whereGreaterThanOrEqualTo("createdAt", new Timestamp(startOfToday))
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (binding == null) return;
+                    double totalRevenue = 0;
+                    for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+                        BookingModel booking = doc.toObject(BookingModel.class);
+                        totalRevenue += booking.getTotalAmount();
+                    }
+                    
+                    NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
+                    String formattedRevenue = formatter.format(totalRevenue).replace(".00", "");
+                    binding.todayRevenueText.setText(formattedRevenue);
+                });
+    }
+
+    private void fetchUserDistribution() {
+        db.collection("customers").get().addOnSuccessListener(customerSnapshots -> {
+            int customerCount = customerSnapshots.size();
+            
+            db.collection("helpers").get().addOnSuccessListener(helperSnapshots -> {
+                if (binding == null) return;
+                int helperCount = helperSnapshots.size();
+                int totalUsers = customerCount + helperCount;
+
+                binding.totalUsersTag.setText("Total: " + totalUsers);
+
+                if (totalUsers > 0) {
+                    int customerPercent = (customerCount * 100) / totalUsers;
+                    int helperPercent = (helperCount * 100) / totalUsers;
+
+                    binding.customersValue.setText(customerCount + " (" + customerPercent + "%)");
+                    binding.customersProgress.setProgress(customerPercent);
+
+                    binding.maidsValue.setText(helperCount + " (" + helperPercent + "%)");
+                    binding.maidsProgress.setProgress(helperPercent);
+                } else {
+                    binding.customersValue.setText("0 (0%)");
+                    binding.customersProgress.setProgress(0);
+                    binding.maidsValue.setText("0 (0%)");
+                    binding.maidsProgress.setProgress(0);
+                }
+            });
+        });
     }
 
     private void fetchPendingHelpers() {
@@ -70,6 +145,7 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .get()
                 .addOnCompleteListener(task -> {
+                    if (binding == null) return;
                     if (task.isSuccessful()) {
                         pendingHelpersList.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
@@ -87,6 +163,7 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
         db.collection("services")
                 .get()
                 .addOnCompleteListener(task -> {
+                    if (binding == null) return;
                     if (task.isSuccessful()) {
                         servicesList.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
@@ -116,6 +193,7 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(getContext(), "Helper " + newStatus, Toast.LENGTH_SHORT).show();
                     fetchPendingHelpers(); // Refresh the list
+                    fetchUserDistribution(); // Refresh distribution
                 })
                 .addOnFailureListener(e -> {
                     Toast.makeText(getContext(), "Failed to update status: " + e.getMessage(), Toast.LENGTH_SHORT).show();

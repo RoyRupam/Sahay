@@ -42,6 +42,7 @@
             android:text="Customers"
             android:textColor="@color/tab_text_selector"
             android:textStyle="bold" />
+
         <TextView
             android:id="@+id/tab_helper"
             android:layout_width="0dp"
@@ -115,16 +116,5 @@
         app:layout_constraintTop_toBottomOf="@id/recent_users_title"
         tools:itemCount="4"
         tools:listitem="@layout/item_user" />
-
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fab_add_user"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        android:src="@drawable/ic_add_user"
-        app:backgroundTint="#007AFF"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:tint="@android:color/white" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -28,10 +28,12 @@ import com.example.sahay.helper.HelperDashboardActivity;
 import com.example.sahay.helper.OTPVerificationActivity;
 import com.example.sahay.models.BookingModel;
 import com.example.sahay.models.CustomerModel;
+import com.example.sahay.models.FeedbackModel;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.ServiceModel;
 import com.example.sahay.models.UserAddress;
 import com.example.sahay.utils.BookingStatus;
+import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -154,14 +156,89 @@ public class BookingDetailActivity extends AppCompatActivity {
             binding.statusConfirmed.setTextColor(Color.RED);
         }
 
-        if (BookingStatus.COMPLETED.getValue().equalsIgnoreCase(status)) {
-            binding.feedbackLayout.setVisibility(View.VISIBLE);
-        } else {
-            binding.feedbackLayout.setVisibility(View.GONE);
-        }
-
+        handleFeedbackVisibility();
         updateCommunicationButtons();
         setupButtons();
+    }
+
+    private void handleFeedbackVisibility() {
+        String status = currentBooking.getStatus();
+        boolean isCompleted = BookingStatus.COMPLETED.getValue().equalsIgnoreCase(status);
+
+        if (!isCompleted || "helper".equals(userRole)) {
+            binding.feedbackLayout.setVisibility(View.GONE);
+            return;
+        }
+
+        if ("customer".equals(userRole)) {
+            if (currentBooking.isRatingGiven()) {
+                binding.feedbackLayout.setVisibility(View.GONE);
+            } else {
+                binding.feedbackLayout.setVisibility(View.VISIBLE);
+                binding.ratingStarsLayout.setIsIndicator(false); // Make it editable
+                binding.feedbackMessageInput.setEnabled(true);
+                binding.submitFeedbackButton.setVisibility(View.VISIBLE);
+                binding.submitFeedbackButton.setOnClickListener(v -> submitFeedback());
+            }
+        } else if ("admin".equals(userRole)) {
+            if (currentBooking.isRatingGiven()) {
+                binding.feedbackLayout.setVisibility(View.VISIBLE);
+                binding.ratingStarsLayout.setIsIndicator(true); // Read-only
+                binding.feedbackMessageInput.setEnabled(false);
+                binding.submitFeedbackButton.setVisibility(View.GONE);
+                fetchAndDisplayFeedback();
+            } else {
+                binding.feedbackLayout.setVisibility(View.GONE);
+            }
+        }
+    }
+
+    private void submitFeedback() {
+        float rating = binding.ratingStarsLayout.getRating();
+        String message = binding.feedbackMessageInput.getText().toString().trim();
+
+        if (rating == 0) {
+            Toast.makeText(this, "Please provide a rating", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String feedbackId = db.collection("feedbacks").document().getId();
+        FeedbackModel feedback = new FeedbackModel(
+                feedbackId,
+                bookingId,
+                currentBooking.getCustomerId(),
+                rating,
+                message,
+                Timestamp.now()
+        );
+
+        db.collection("feedbacks").document(feedbackId).set(feedback)
+                .addOnSuccessListener(aVoid -> {
+                    db.collection("bookings").document(bookingId)
+                            .update("ratingGiven", true)
+                            .addOnSuccessListener(aVoid2 -> {
+                                Toast.makeText(this, "Feedback submitted successfully", Toast.LENGTH_SHORT).show();
+                                currentBooking.setRatingGiven(true);
+                                handleFeedbackVisibility();
+                            });
+                })
+                .addOnFailureListener(e -> Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+    }
+
+    private void fetchAndDisplayFeedback() {
+        db.collection("feedbacks")
+                .whereEqualTo("bookingId", bookingId)
+                .limit(1)
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (!queryDocumentSnapshots.isEmpty()) {
+                        FeedbackModel feedback = queryDocumentSnapshots.getDocuments().get(0).toObject(FeedbackModel.class);
+                        if (feedback != null) {
+                            binding.ratingStarsLayout.setRating(feedback.getRating());
+                            binding.feedbackMessageInput.setText(feedback.getMessage());
+                        }
+                    }
+                });
     }
 
     private void updateCommunicationButtons() {
@@ -367,10 +444,24 @@ public class BookingDetailActivity extends AppCompatActivity {
                         UserAddress address = customer.getAddress();
                         if (address != null) {
                             binding.locationValue.setText(address.getAddressLine());
+                            viewLocation(customer);
                         }
                         Glide.with(this).load(customer.getProfileImage()).placeholder(R.drawable.profile_placeholder).into(binding.customerProfileImage);
                     }
                 });
+    }
+
+    private void viewLocation(CustomerModel customer) {
+        binding.locationValue.setOnClickListener(v -> {
+            if (customer.getLocation() != null) {
+                String uri = String.format(Locale.ENGLISH, "geo:%f,%f?q=%f,%f(%s)",
+                        customer.getLocation().getLatitude(), customer.getLocation().getLongitude(),
+                        customer.getLocation().getLatitude(), customer.getLocation().getLongitude(), customer.getName());
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
+                intent.setPackage("com.google.android.apps.maps");
+                v.getContext().startActivity(intent);
+            }
+        });
     }
 
     private void fetchHelperDetails(String helperId) {

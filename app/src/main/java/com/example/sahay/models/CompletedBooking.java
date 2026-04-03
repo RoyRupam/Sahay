@@ -1,22 +1,34 @@
 package com.example.sahay.models;
 
-public class CompletedBooking {
-    private final String serviceName;
-    private final String price;
-    private final String helperName;
-    private final String customerName;
-    private final String dateTime;
-    private final int helperImage;
-    private final int customerImage;
+import com.google.firebase.Timestamp;
 
-    public CompletedBooking(String serviceName, String price, String helperName, String customerName, String dateTime, int helperImage, int customerImage) {
+public class CompletedBooking {
+    private String bookingId;
+    private String serviceName;
+    private String price;
+    private String helperName;
+    private String customerName;
+    private Timestamp completionDate;
+    private String helperImage;
+    private String customerImage;
+
+    public CompletedBooking() {
+        // Required for Firestore
+    }
+
+    public CompletedBooking(String bookingId, String serviceName, String price, String helperName, String customerName, Timestamp completionDate, String helperImage, String customerImage) {
+        this.bookingId = bookingId;
         this.serviceName = serviceName;
         this.price = price;
         this.helperName = helperName;
         this.customerName = customerName;
-        this.dateTime = dateTime;
+        this.completionDate = completionDate;
         this.helperImage = helperImage;
         this.customerImage = customerImage;
+    }
+
+    public String getBookingId() {
+        return bookingId;
     }
 
     public String getServiceName() {
@@ -35,15 +47,15 @@ public class CompletedBooking {
         return customerName;
     }
 
-    public String getDateTime() {
-        return dateTime;
+    public Timestamp getCompletionDate() {
+        return completionDate;
     }
 
-    public int getHelperImage() {
+    public String getHelperImage() {
         return helperImage;
     }
 
-    public int getCustomerImage() {
+    public String getCustomerImage() {
         return customerImage;
     }
 }

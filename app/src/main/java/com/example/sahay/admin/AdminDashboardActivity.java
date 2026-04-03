@@ -1,6 +1,7 @@
 package com.example.sahay.admin;
 
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,9 +25,22 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
         binding = ActivityAdminDashboardBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
+
+            Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
+            boolean isKeyboardVisible = imeInsets.bottom > 0;
+
+            binding.bottomNav.setVisibility(isKeyboardVisible ? View.GONE : View.VISIBLE);
+
+            int bottomSpace = 0;
+            if (isKeyboardVisible) {
+                bottomSpace = imeInsets.bottom;
+            }
+
+            binding.fragmentContainer.setPadding(0, 0, 0, bottomSpace);
+
             return insets;
         });
 

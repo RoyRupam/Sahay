@@ -1,15 +1,21 @@
 package com.example.sahay.adapters;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.example.sahay.R;
+import com.example.sahay.booking.BookingDetailActivity;
 import com.example.sahay.databinding.ItemCompletedBookingBinding;
 import com.example.sahay.models.CompletedBooking;
 
+import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.Locale;
 
 public class CompletedBookingAdapter extends RecyclerView.Adapter<CompletedBookingAdapter.ViewHolder> {
 
@@ -28,14 +34,32 @@ public class CompletedBookingAdapter extends RecyclerView.Adapter<CompletedBooki
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        CompletedBooking completedBooking = completedBookings.get(position);
-        holder.binding.serviceName.setText(completedBooking.getServiceName());
-        holder.binding.servicePrice.setText(completedBooking.getPrice());
-        holder.binding.helperName.setText(completedBooking.getHelperName());
-        holder.binding.customerName.setText(completedBooking.getCustomerName());
-        holder.binding.completionDate.setText(completedBooking.getDateTime());
-        holder.binding.helperImage.setImageResource(completedBooking.getHelperImage());
-        holder.binding.customerImage.setImageResource(completedBooking.getCustomerImage());
+        CompletedBooking booking = completedBookings.get(position);
+        holder.binding.serviceName.setText(booking.getServiceName());
+        holder.binding.servicePrice.setText(booking.getPrice());
+        holder.binding.helperName.setText(booking.getHelperName());
+        holder.binding.customerName.setText(booking.getCustomerName());
+
+        if (booking.getCompletionDate() != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault());
+            holder.binding.completionDate.setText(sdf.format(booking.getCompletionDate().toDate()));
+        }
+
+        Glide.with(holder.itemView.getContext())
+                .load(booking.getHelperImage())
+                .placeholder(R.drawable.profile_placeholder)
+                .into(holder.binding.helperImage);
+
+        Glide.with(holder.itemView.getContext())
+                .load(booking.getCustomerImage())
+                .placeholder(R.drawable.profile_placeholder)
+                .into(holder.binding.customerImage);
+
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(v.getContext(), BookingDetailActivity.class);
+            intent.putExtra("bookingId", booking.getBookingId());
+            v.getContext().startActivity(intent);
+        });
     }
 
     @Override
