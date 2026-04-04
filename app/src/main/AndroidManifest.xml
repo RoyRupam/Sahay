@@ -22,7 +22,19 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Sahay">
         <activity
-            android:name=".admin.ManageServicesActivity"
+            android:name=".profile_settings.CustomerEditProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".profile_settings.ReviewFeedbackActivity"
+            android:exported="false" />
+        <activity
+            android:name=".profile_settings.AboutUsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".profile_settings.NotificationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".profile_settings.ManageServicesActivity"
             android:exported="false" />
         <activity
             android:name=".customer.CustomerProfileActivity"

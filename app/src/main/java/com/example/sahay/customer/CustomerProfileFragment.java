@@ -16,6 +16,7 @@ import com.example.sahay.R;
 import com.example.sahay.auth.LoginActivity;
 import com.example.sahay.databinding.FragmentCustomerProfileBinding;
 import com.example.sahay.models.CustomerModel;
+import com.example.sahay.profile_settings.CustomerEditProfileActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -40,6 +41,10 @@ public class CustomerProfileFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         fetchUserProfile();
+
+        binding.editProfileLayout.setOnClickListener(v -> {
+            startActivity(new Intent(getContext(), CustomerEditProfileActivity.class));
+        });
 
         binding.logoutContainer.setOnClickListener(v -> {
             // Sign out from Firebase
@@ -72,6 +77,12 @@ public class CustomerProfileFragment extends Fragment {
                         }
                     });
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        fetchUserProfile();
     }
 
     @Override

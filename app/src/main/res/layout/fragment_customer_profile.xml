@@ -65,7 +65,7 @@
                     android:layout_width="100dp"
                     android:layout_height="100dp"
                     android:layout_marginTop="32dp"
-                    android:src="@android:drawable/sym_def_app_icon"
+                    android:src="@drawable/profile_placeholder"
                     app:civ_border_color="#007AFF"
                     app:civ_border_width="2dp"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -114,6 +114,7 @@
 
                 <!-- Edit Profile -->
                 <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/edit_profile_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingTop="8dp"
@@ -161,6 +162,7 @@
 
                 <!-- My Bookings -->
                 <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/my_bookings_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingTop="8dp"
@@ -208,6 +210,7 @@
 
                 <!-- Notifications -->
                 <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/notifications_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingTop="8dp"
@@ -236,19 +239,6 @@
                         app:layout_constraintStart_toEndOf="@id/notifications_icon"
                         app:layout_constraintTop_toTopOf="parent" />
 
-                    <TextView
-                        android:id="@+id/notification_count"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:background="@drawable/circle_blue_background"
-                        android:gravity="center"
-                        android:text="3"
-                        android:textColor="@android:color/white"
-                        android:textSize="12sp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@id/notification_arrow"
-                        app:layout_constraintTop_toTopOf="parent" />
-
                     <ImageView
                         android:id="@+id/notification_arrow"
                         android:layout_width="wrap_content"
@@ -270,6 +260,7 @@
 
                 <!-- About Us -->
                 <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/about_us_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingTop="8dp"
@@ -324,6 +315,7 @@
 
                 <!-- Logout -->
                 <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/logout_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingTop="8dp"

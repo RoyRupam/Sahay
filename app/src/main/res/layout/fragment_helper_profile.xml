@@ -65,7 +65,7 @@
                     android:layout_width="100dp"
                     android:layout_height="100dp"
                     android:layout_marginTop="32dp"
-                    android:src="@android:drawable/sym_def_app_icon"
+                    android:src="@drawable/profile_placeholder"
                     app:civ_border_color="#007AFF"
                     app:civ_border_width="2dp"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -281,19 +281,6 @@
                         android:textSize="16sp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toEndOf="@id/notifications_icon"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <TextView
-                        android:id="@+id/notification_count"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:background="@drawable/circle_blue_background"
-                        android:gravity="center"
-                        android:text="3"
-                        android:textColor="@android:color/white"
-                        android:textSize="12sp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@id/notification_arrow"
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <ImageView

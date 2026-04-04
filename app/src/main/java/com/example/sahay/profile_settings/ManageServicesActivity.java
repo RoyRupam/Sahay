@@ -1,4 +1,4 @@
-package com.example.sahay.admin;
+package com.example.sahay.profile_settings;
 
 import android.os.Bundle;
 
