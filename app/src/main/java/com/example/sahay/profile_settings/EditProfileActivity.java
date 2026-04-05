@@ -16,9 +16,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.bumptech.glide.Glide;
 import com.example.sahay.R;
-import com.example.sahay.databinding.ActivityCustomerEditProfileBinding;
+import com.example.sahay.databinding.ActivityEditProfileBinding;
 import com.example.sahay.models.CloudinaryResponse;
-import com.example.sahay.models.CustomerModel;
 import com.example.sahay.models.UserAddress;
 import com.example.sahay.utils.LocationHelper;
 import com.example.sahay.utils.RetrofitClient;
@@ -28,6 +27,8 @@ import com.google.firebase.firestore.GeoPoint;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 import okhttp3.MediaType;
@@ -37,13 +38,14 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class CustomerEditProfileActivity extends AppCompatActivity {
+public class EditProfileActivity extends AppCompatActivity {
 
-    private ActivityCustomerEditProfileBinding binding;
+    private ActivityEditProfileBinding binding;
     private FirebaseFirestore db;
     private FirebaseAuth mAuth;
     private Uri imageUri;
-    private CustomerModel currentCustomer;
+    private String userType;
+    private String currentImageUrl;
     private LocationHelper locationHelper;
     private double latitude;
     private double longitude;
@@ -62,7 +64,7 @@ public class CustomerEditProfileActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        binding = ActivityCustomerEditProfileBinding.inflate(getLayoutInflater());
+        binding = ActivityEditProfileBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         db = FirebaseFirestore.getInstance();
@@ -75,7 +77,7 @@ public class CustomerEditProfileActivity extends AppCompatActivity {
             return insets;
         });
 
-        fetchCustomerDetails();
+        fetchUserTypeAndDetails();
 
         binding.backArrow.setOnClickListener(v -> finish());
         binding.cancelButton.setOnClickListener(v -> finish());
@@ -95,7 +97,7 @@ public class CustomerEditProfileActivity extends AppCompatActivity {
 
                 @Override
                 public void onFailure(String message) {
-                    Toast.makeText(CustomerEditProfileActivity.this, message, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(EditProfileActivity.this, message, Toast.LENGTH_SHORT).show();
                 }
             });
         });
@@ -105,13 +107,13 @@ public class CustomerEditProfileActivity extends AppCompatActivity {
                 if (imageUri != null) {
                     uploadImageToCloudinary();
                 } else {
-                    saveChanges(currentCustomer.getProfileImage());
+                    saveChanges(currentImageUrl);
                 }
             }
         });
     }
 
-    private void fetchCustomerDetails() {
+    private void fetchUserTypeAndDetails() {
         String uid = mAuth.getUid();
         if (uid == null) {
             Toast.makeText(this, "Session expired", Toast.LENGTH_SHORT).show();
@@ -119,38 +121,45 @@ public class CustomerEditProfileActivity extends AppCompatActivity {
             return;
         }
 
-        db.collection("customers").document(uid).get()
+        db.collection("users").document(uid).get()
                 .addOnSuccessListener(documentSnapshot -> {
                     if (documentSnapshot.exists()) {
-                        currentCustomer = documentSnapshot.toObject(CustomerModel.class);
-                        if (currentCustomer != null) {
-                            populateUi(currentCustomer);
-                        }
+                        userType = documentSnapshot.getString("userType");
+                        fetchProfileDetails(uid);
                     }
                 });
     }
 
-    private void populateUi(CustomerModel customer) {
-        binding.fullNameInput.setText(customer.getName());
-        binding.phoneNumberInput.setText(customer.getPhone());
-        binding.emailInput.setText(customer.getEmail());
+    private void fetchProfileDetails(String uid) {
+        String collection = "customer".equals(userType) ? "customers" : "helpers";
+        db.collection(collection).document(uid).get()
+                .addOnSuccessListener(doc -> {
+                    if (doc.exists()) {
+                        binding.fullNameInput.setText(doc.getString("name"));
+                        binding.phoneNumberInput.setText(doc.getString("phone"));
+                        binding.emailInput.setText(doc.getString("email"));
 
-        if (customer.getAddress() != null) {
-            binding.addressLineInput.setText(customer.getAddress().getAddressLine());
-            binding.cityInput.setText(customer.getAddress().getCity());
-            binding.stateInput.setText(customer.getAddress().getState());
-            binding.pincodeInput.setText(customer.getAddress().getPincode());
-        }
-        
-        if (customer.getLocation() != null) {
-            latitude = customer.getLocation().getLatitude();
-            longitude = customer.getLocation().getLongitude();
-        }
+                        Map<String, Object> addressMap = (Map<String, Object>) doc.get("address");
+                        if (addressMap != null) {
+                            binding.addressLineInput.setText((String) addressMap.get("addressLine"));
+                            binding.cityInput.setText((String) addressMap.get("city"));
+                            binding.stateInput.setText((String) addressMap.get("state"));
+                            binding.pincodeInput.setText((String) addressMap.get("pincode"));
+                        }
 
-        Glide.with(this)
-                .load(customer.getProfileImage())
-                .placeholder(R.drawable.profile_placeholder)
-                .into(binding.profileImage);
+                        GeoPoint geoPoint = doc.getGeoPoint("location");
+                        if (geoPoint != null) {
+                            latitude = geoPoint.getLatitude();
+                            longitude = geoPoint.getLongitude();
+                        }
+
+                        currentImageUrl = doc.getString("profileImage");
+                        Glide.with(this)
+                                .load(currentImageUrl)
+                                .placeholder(R.drawable.profile_placeholder)
+                                .into(binding.profileImage);
+                    }
+                });
     }
 
     private boolean validateInputs() {
@@ -184,7 +193,7 @@ public class CustomerEditProfileActivity extends AppCompatActivity {
             MultipartBody.Part body = MultipartBody.Part.createFormData("file", "profile_image", requestFile);
             RequestBody preset = RequestBody.create(MediaType.parse("text/plain"), "ImageStorage");
             String uniqueId = UUID.randomUUID().toString();
-            RequestBody publicId = RequestBody.create(MediaType.parse("text/plain"), "sahay/customers/" + uniqueId);
+            RequestBody publicId = RequestBody.create(MediaType.parse("text/plain"), "sahay/" + userType + "s/" + uniqueId);
 
             RetrofitClient.getCloudinaryService().uploadImage(body, preset, publicId)
                     .enqueue(new Callback<CloudinaryResponse>() {
@@ -194,14 +203,14 @@ public class CustomerEditProfileActivity extends AppCompatActivity {
                                 saveChanges(response.body().getSecure_url());
                             } else {
                                 resetSaveButton();
-                                Toast.makeText(CustomerEditProfileActivity.this, "Upload failed: " + response.code(), Toast.LENGTH_SHORT).show();
+                                Toast.makeText(EditProfileActivity.this, "Upload failed: " + response.code(), Toast.LENGTH_SHORT).show();
                             }
                         }
 
                         @Override
                         public void onFailure(@NonNull Call<CloudinaryResponse> call, @NonNull Throwable t) {
                             resetSaveButton();
-                            Toast.makeText(CustomerEditProfileActivity.this, "Network error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                            Toast.makeText(EditProfileActivity.this, "Network error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                         }
                     });
 
@@ -230,29 +239,32 @@ public class CustomerEditProfileActivity extends AppCompatActivity {
         locationHelper.resolveLocation(latitude, longitude, addressLine, city, state, pincode, new LocationHelper.GeocodeCallback() {
             @Override
             public void onSuccess(GeoPoint geoPoint) {
-                db.collection("customers").document(mAuth.getUid())
-                        .update(
-                                "name", binding.fullNameInput.getText().toString().trim(),
-                                "phone", binding.phoneNumberInput.getText().toString().trim(),
-                                "email", binding.emailInput.getText().toString().trim(),
-                                "address", address,
-                                "location", geoPoint,
-                                "profileImage", imageUrl
-                        )
+                String collection = "customer".equals(userType) ? "customers" : "helpers";
+                
+                Map<String, Object> updates = new HashMap<>();
+                updates.put("name", binding.fullNameInput.getText().toString().trim());
+                updates.put("phone", binding.phoneNumberInput.getText().toString().trim());
+                updates.put("email", binding.emailInput.getText().toString().trim());
+                updates.put("address", address);
+                updates.put("location", geoPoint);
+                updates.put("profileImage", imageUrl);
+
+                db.collection(collection).document(mAuth.getUid())
+                        .update(updates)
                         .addOnSuccessListener(aVoid -> {
-                            Toast.makeText(CustomerEditProfileActivity.this, "Profile updated", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(EditProfileActivity.this, "Profile updated", Toast.LENGTH_SHORT).show();
                             finish();
                         })
                         .addOnFailureListener(e -> {
                             resetSaveButton();
-                            Toast.makeText(CustomerEditProfileActivity.this, "Update failed", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(EditProfileActivity.this, "Update failed", Toast.LENGTH_SHORT).show();
                         });
             }
 
             @Override
             public void onFailure(String message) {
                 resetSaveButton();
-                Toast.makeText(CustomerEditProfileActivity.this, "Geocoding failed: " + message, Toast.LENGTH_SHORT).show();
+                Toast.makeText(EditProfileActivity.this, "Geocoding failed: " + message, Toast.LENGTH_SHORT).show();
             }
         });
     }

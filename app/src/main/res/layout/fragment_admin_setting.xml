@@ -131,53 +131,6 @@
                     android:layout_marginBottom="5dp"
                     android:background="?android:attr/listDivider" />
 
-                <!-- View Analytics -->
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="8dp"
-                    android:paddingBottom="8dp">
-
-                    <ImageView
-                        android:id="@+id/view_analytics_icon"
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
-                        android:background="@drawable/status_confirmed_bg"
-                        android:padding="7dp"
-                        android:src="@android:drawable/ic_menu_today"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <TextView
-                        android:id="@+id/view_analytics_text"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:text="View Analytics"
-                        android:textColor="@android:color/black"
-                        android:textSize="16sp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toEndOf="@id/view_analytics_icon"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@drawable/ic_arrow_right"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="5dp"
-                    android:layout_marginBottom="5dp"
-                    android:background="?android:attr/listDivider" />
-
                 <!-- Notifications -->
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/notifications_layout"
@@ -241,7 +194,7 @@
                         android:layout_height="36dp"
                         android:background="@drawable/status_confirmed_bg"
                         android:padding="7dp"
-                        android:src="@drawable/notification_bell"
+                        android:src="@drawable/ic_feedback"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -428,11 +381,60 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="16dp"
-                        android:text="118"
+                        android:text="100"
                         android:textColor="@android:color/black"
                         android:textSize="16sp"
                         app:layout_constraintStart_toEndOf="@id/completed_bookings_icon"
                         app:layout_constraintTop_toBottomOf="@id/completed_bookings_text" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="5dp"
+                    android:layout_marginBottom="5dp"
+                    android:background="?android:attr/listDivider" />
+
+                <!-- Completed Bookings -->
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
+
+                    <ImageView
+                        android:id="@+id/tota_earnings_icon"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/status_confirmed_bg"
+                        android:padding="7dp"
+                        android:src="@drawable/ic_rupee"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/tota_earnings_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:text="Total Earnings"
+                        android:textColor="@android:color/black"
+                        android:textSize="16sp"
+                        app:layout_constraintStart_toEndOf="@id/tota_earnings_icon"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/total_earnings_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:text="10000"
+                        android:textColor="@android:color/black"
+                        android:textSize="16sp"
+                        app:layout_constraintStart_toEndOf="@id/tota_earnings_icon"
+                        app:layout_constraintTop_toBottomOf="@id/tota_earnings_text" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -456,7 +458,7 @@
                         android:layout_height="36dp"
                         android:background="@drawable/status_confirmed_bg"
                         android:padding="7dp"
-                        android:src="@android:drawable/btn_star_big_on"
+                        android:src="@drawable/ic_star"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -487,7 +489,7 @@
                     <ImageView
                         android:layout_width="16dp"
                         android:layout_height="16dp"
-                        android:src="@android:drawable/btn_star_big_on"
+                        android:src="@drawable/ic_round_star"
                         app:layout_constraintBottom_toBottomOf="@id/average_rating_value"
                         app:layout_constraintStart_toEndOf="@id/average_rating_value"
                         app:layout_constraintTop_toTopOf="@id/average_rating_value" />

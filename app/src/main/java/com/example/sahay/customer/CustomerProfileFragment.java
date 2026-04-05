@@ -16,7 +16,10 @@ import com.example.sahay.R;
 import com.example.sahay.auth.LoginActivity;
 import com.example.sahay.databinding.FragmentCustomerProfileBinding;
 import com.example.sahay.models.CustomerModel;
-import com.example.sahay.profile_settings.CustomerEditProfileActivity;
+import com.example.sahay.profile_settings.AboutUsActivity;
+import com.example.sahay.profile_settings.BookingHistoryActivity;
+import com.example.sahay.profile_settings.EditProfileActivity;
+import com.example.sahay.profile_settings.NotificationActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -43,7 +46,19 @@ public class CustomerProfileFragment extends Fragment {
         fetchUserProfile();
 
         binding.editProfileLayout.setOnClickListener(v -> {
-            startActivity(new Intent(getContext(), CustomerEditProfileActivity.class));
+            startActivity(new Intent(getContext(), EditProfileActivity.class));
+        });
+
+        binding.myBookingsLayout.setOnClickListener(v -> {
+            startActivity(new Intent(getContext(), BookingHistoryActivity.class));
+        });
+
+        binding.notificationsLayout.setOnClickListener(v -> {
+            startActivity(new Intent(getContext(), NotificationActivity.class));
+        });
+
+        binding.aboutUsLayout.setOnClickListener(v -> {
+            startActivity(new Intent(getContext(), AboutUsActivity.class));
         });
 
         binding.logoutContainer.setOnClickListener(v -> {

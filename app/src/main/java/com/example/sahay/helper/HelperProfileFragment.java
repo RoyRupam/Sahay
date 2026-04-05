@@ -18,6 +18,11 @@ import com.example.sahay.R;
 import com.example.sahay.auth.LoginActivity;
 import com.example.sahay.databinding.FragmentHelperProfileBinding;
 import com.example.sahay.models.HelperModel;
+import com.example.sahay.profile_settings.AboutUsActivity;
+import com.example.sahay.profile_settings.BookingHistoryActivity;
+import com.example.sahay.profile_settings.EditJobDetailsActivity;
+import com.example.sahay.profile_settings.EditProfileActivity;
+import com.example.sahay.profile_settings.NotificationActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -42,6 +47,28 @@ public class HelperProfileFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         fetchHelperProfile();
+
+        binding.editProfileLayout.setOnClickListener(v -> {
+            startActivity(new Intent(getContext(), EditProfileActivity.class));
+        });
+
+        binding.editJobDetailsLayout.setOnClickListener(v -> {
+            startActivity(new Intent(getContext(), EditJobDetailsActivity.class));
+        });
+
+        binding.myBookingsLayout.setOnClickListener(v -> {
+            startActivity(new Intent(getContext(), BookingHistoryActivity.class));
+        });
+
+
+        binding.notificationsLayout.setOnClickListener(v -> {
+            startActivity(new Intent(getContext(), NotificationActivity.class));
+        });
+
+        binding.aboutUsLayout.setOnClickListener(v -> {
+            startActivity(new Intent(getContext(), AboutUsActivity.class));
+        });
+
 
         binding.logoutContainer.setOnClickListener(v -> {
             // Clear SharedPreferences
@@ -78,6 +105,12 @@ public class HelperProfileFragment extends Fragment {
                         }
                     });
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        fetchHelperProfile();
     }
 
     @Override

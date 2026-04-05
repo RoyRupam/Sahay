@@ -22,7 +22,13 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Sahay">
         <activity
-            android:name=".profile_settings.CustomerEditProfileActivity"
+            android:name=".profile_settings.BookingHistoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".profile_settings.EditJobDetailsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".profile_settings.EditProfileActivity"
             android:exported="false" />
         <activity
             android:name=".profile_settings.ReviewFeedbackActivity"
