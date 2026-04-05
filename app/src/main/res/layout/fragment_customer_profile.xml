@@ -126,7 +126,7 @@
                         android:layout_height="36dp"
                         android:background="@drawable/status_confirmed_bg"
                         android:padding="7dp"
-                        android:src="@android:drawable/ic_menu_edit"
+                        android:src="@drawable/ic_edit_profile"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -174,7 +174,7 @@
                         android:layout_height="36dp"
                         android:background="@drawable/status_confirmed_bg"
                         android:padding="7dp"
-                        android:src="@android:drawable/ic_menu_today"
+                        android:src="@drawable/ic_completed_booking"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -272,7 +272,7 @@
                         android:layout_height="36dp"
                         android:background="@drawable/status_confirmed_bg"
                         android:padding="7dp"
-                        android:src="@android:drawable/ic_dialog_info"
+                        android:src="@drawable/ic_about"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
