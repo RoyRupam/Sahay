@@ -30,6 +30,7 @@ import com.example.sahay.models.BookingModel;
 import com.example.sahay.models.CustomerModel;
 import com.example.sahay.models.FeedbackModel;
 import com.example.sahay.models.HelperModel;
+import com.example.sahay.models.JobDetails;
 import com.example.sahay.models.ServiceModel;
 import com.example.sahay.models.UserAddress;
 import com.example.sahay.utils.BookingStatus;
@@ -217,12 +218,47 @@ public class BookingDetailActivity extends AppCompatActivity {
                     db.collection("bookings").document(bookingId)
                             .update("ratingGiven", true)
                             .addOnSuccessListener(aVoid2 -> {
-                                Toast.makeText(this, "Feedback submitted successfully", Toast.LENGTH_SHORT).show();
-                                currentBooking.setRatingGiven(true);
-                                handleFeedbackVisibility();
+                                updateHelperJobStats(currentBooking.getHelperId(), rating);
                             });
                 })
                 .addOnFailureListener(e -> Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+    }
+
+    private void updateHelperJobStats(String helperId, float newRating) {
+        if (helperId == null || helperId.isEmpty()) return;
+
+        db.collection("helpers").document(helperId).get()
+                .addOnSuccessListener(documentSnapshot -> {
+                    HelperModel helper = documentSnapshot.toObject(HelperModel.class);
+                    if (helper != null && helper.getJobDetails() != null) {
+                        JobDetails details = getJobDetails(newRating, helper);
+
+                        db.collection("helpers").document(helperId)
+                                .update("jobDetails", details)
+                                .addOnSuccessListener(aVoid -> {
+                                    Toast.makeText(this, "Feedback submitted successfully", Toast.LENGTH_SHORT).show();
+                                    currentBooking.setRatingGiven(true);
+                                    handleFeedbackVisibility();
+                                });
+                    }
+                });
+    }
+
+    @NonNull
+    private JobDetails getJobDetails(float newRating, HelperModel helper) {
+        JobDetails details = helper.getJobDetails();
+
+        int totalCount = details.getRatingTotalCount();
+        double currentAverage = details.getRatingAverage();
+
+        // Calculate new average
+        double newAverage = ((currentAverage * totalCount) + newRating) / (totalCount + 1);
+
+        // Update details
+        details.setRatingTotalCount(totalCount + 1);
+        details.setRatingAverage(newAverage);
+        details.setResponseTime(1);
+        return details;
     }
 
     private void fetchAndDisplayFeedback() {
