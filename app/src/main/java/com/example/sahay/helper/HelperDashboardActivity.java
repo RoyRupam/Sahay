@@ -70,7 +70,7 @@ public class HelperDashboardActivity extends AppCompatActivity {
                 && !getIntent().getBooleanExtra("startChatFragment", false)
                 && !getIntent().getBooleanExtra("startBookingFragment", false)) {
 
-            loadFragment(new CustomerHomeFragment()); // Assuming default is HelperHomeFragment
+            loadFragment(new HelperHomeFragment()); // Assuming default is HelperHomeFragment
             binding.bottomNav.setSelectedItemId(R.id.nav_home);
         }
     }
