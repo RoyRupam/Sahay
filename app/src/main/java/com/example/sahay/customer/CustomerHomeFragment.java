@@ -74,6 +74,30 @@ public class CustomerHomeFragment extends Fragment {
         binding.bookNowButton.setOnClickListener(v -> {
             startActivity(new Intent(requireContext(), ChooseServiceActivity.class));
         });
+        
+        binding.seeAllServicesText.setOnClickListener(v -> {
+            startActivity(new Intent(requireContext(), ChooseServiceActivity.class));
+        });
+
+        binding.arrowRightButton.setOnClickListener(v -> {
+            LinearLayoutManager layoutManager = (LinearLayoutManager) binding.helpersRecyclerView.getLayoutManager();
+            if (layoutManager != null) {
+                int lastVisible = layoutManager.findLastVisibleItemPosition();
+                if (lastVisible < helperAdapter.getItemCount() - 1) {
+                    binding.helpersRecyclerView.smoothScrollToPosition(lastVisible + 1);
+                }
+            }
+        });
+
+        binding.arrowLeftButton.setOnClickListener(v -> {
+            LinearLayoutManager layoutManager = (LinearLayoutManager) binding.helpersRecyclerView.getLayoutManager();
+            if (layoutManager != null) {
+                int firstVisible = layoutManager.findFirstVisibleItemPosition();
+                if (firstVisible > 0) {
+                    binding.helpersRecyclerView.smoothScrollToPosition(firstVisible - 1);
+                }
+            }
+        });
 
         return binding.getRoot();
     }
@@ -179,6 +203,7 @@ public class CustomerHomeFragment extends Fragment {
                         for (QueryDocumentSnapshot document : task.getResult()) {
                             ServiceModel service = document.toObject(ServiceModel.class);
                             servicesList.add(service);
+                            if(servicesList.size() >= 6) break;
                         }
                         serviceAdapter.notifyDataSetChanged();
                     } else {

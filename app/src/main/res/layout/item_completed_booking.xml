@@ -54,7 +54,7 @@
                     android:id="@+id/helper_image"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:src="@android:drawable/sym_def_app_icon"
+                    android:src="@drawable/profile_placeholder"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"/>
 
@@ -90,7 +90,7 @@
                     android:id="@+id/customer_image"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:src="@android:drawable/sym_def_app_icon"
+                    android:src="@drawable/profile_placeholder"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -127,7 +127,7 @@
             android:drawablePadding="8dp"
             android:gravity="center_vertical"
             android:text="12 Oct 2023, 04:30 PM"
-            app:drawableStartCompat="@android:drawable/ic_menu_today"
+            app:drawableStartCompat="@drawable/ic_calender"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/helper_customer_container" />
 

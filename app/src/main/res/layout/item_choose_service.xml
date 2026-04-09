@@ -18,7 +18,7 @@
             android:layout_height="48dp"
             android:background="@drawable/edit_text_background"
             android:padding="8dp"
-            android:src="@android:drawable/star_on"
+            android:src="@drawable/service_not_found"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 

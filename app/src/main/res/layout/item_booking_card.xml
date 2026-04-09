@@ -20,7 +20,7 @@
             android:layout_height="48dp"
             android:background="@drawable/edit_text_background"
             android:padding="8dp"
-            android:src="@android:drawable/ic_menu_compass"
+            android:src="@drawable/service_not_found"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -69,7 +69,7 @@
             android:drawablePadding="8dp"
             android:gravity="center_vertical"
             android:text="Tomorrow, 18 Oct"
-            app:drawableStartCompat="@android:drawable/ic_menu_today"
+            app:drawableStartCompat="@drawable/ic_calender"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/booking_icon" />
 
@@ -80,7 +80,7 @@
             android:drawablePadding="8dp"
             android:gravity="center_vertical"
             android:text="06:00 PM - 08:00 PM"
-            app:drawableStartCompat="@android:drawable/ic_menu_recent_history"
+            app:drawableStartCompat="@drawable/ic_time"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/booking_date" />
 

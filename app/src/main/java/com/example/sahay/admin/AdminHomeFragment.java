@@ -1,5 +1,6 @@
 package com.example.sahay.admin;
 
+import android.content.Intent;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -17,6 +18,7 @@ import com.example.sahay.databinding.FragmentAdminHomeBinding;
 import com.example.sahay.models.BookingModel;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.ServiceModel;
+import com.example.sahay.profile_settings.ManageServicesActivity;
 import com.example.sahay.utils.BookingStatus;
 import com.example.sahay.utils.UserStatus;
 import com.google.firebase.Timestamp;
@@ -60,6 +62,10 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
         binding.verificationQueueRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.verificationQueueRecyclerView.setAdapter(queueAdapter);
 
+        binding.viewAllServicesText.setOnClickListener(v -> {
+            startActivity(new Intent(requireContext(), ManageServicesActivity.class));
+        });
+        
         return binding.getRoot();
     }
 
@@ -152,6 +158,14 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
                             HelperModel helper = document.toObject(HelperModel.class);
                             pendingHelpersList.add(helper);
                         }
+                        
+                        // Handle layout visibility based on queue emptiness
+                        if (pendingHelpersList.isEmpty()) {
+                            binding.verificationQueueContainer.setVisibility(View.GONE);
+                        } else {
+                            binding.verificationQueueContainer.setVisibility(View.VISIBLE);
+                        }
+                        
                         queueAdapter.notifyDataSetChanged();
                     } else {
                         Toast.makeText(getContext(), "Error getting helpers: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
@@ -169,6 +183,7 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
                         for (QueryDocumentSnapshot document : task.getResult()) {
                             ServiceModel service = document.toObject(ServiceModel.class);
                             servicesList.add(service);
+                            if(servicesList.size() >= 6) break;
                         }
                         serviceAdapter.notifyDataSetChanged();
                     } else {
@@ -192,7 +207,7 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
                 .update("status", newStatus)
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(getContext(), "Helper " + newStatus, Toast.LENGTH_SHORT).show();
-                    fetchPendingHelpers(); // Refresh the list
+                    fetchPendingHelpers(); // Refresh the list and its visibility
                     fetchUserDistribution(); // Refresh distribution
                 })
                 .addOnFailureListener(e -> {

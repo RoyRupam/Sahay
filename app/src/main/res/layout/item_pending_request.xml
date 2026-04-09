@@ -18,7 +18,7 @@
             android:layout_height="48dp"
             android:background="@drawable/edit_text_background"
             android:padding="8dp"
-            android:src="@android:drawable/ic_menu_manage"
+            android:src="@drawable/service_not_found"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -60,7 +60,7 @@
             android:drawablePadding="8dp"
             android:gravity="center_vertical"
             android:text="Tomorrow, 10:00 AM"
-            app:drawableStartCompat="@android:drawable/ic_menu_today"
+            app:drawableStartCompat="@drawable/ic_calender"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/service_icon" />
 
@@ -72,7 +72,7 @@
             android:drawablePadding="8dp"
             android:gravity="center_vertical"
             android:text="Sector 15, Near City Mall"
-            app:drawableStartCompat="@android:drawable/ic_menu_mylocation"
+            app:drawableStartCompat="@drawable/ic_location"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/booking_time" />
 

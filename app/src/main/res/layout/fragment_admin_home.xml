@@ -28,7 +28,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Admin"
+                android:text="Sahay Admin"
                 android:textColor="@android:color/black"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -253,41 +253,37 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Verification Queue -->
-            <TextView
-                android:id="@+id/verification_queue_title"
-                android:layout_width="wrap_content"
+            <!-- Verification Queue Container -->
+            <LinearLayout
+                android:id="@+id/verification_queue_container"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="Verification Queue"
-                android:textColor="@android:color/black"
-                android:textSize="18sp"
-                android:textStyle="bold"
+                android:orientation="vertical"
+                app:layout_constraintTop_toBottomOf="@id/user_distribution_card"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/user_distribution_card" />
+                app:layout_constraintEnd_toEndOf="parent">
 
-            <TextView
-                android:id="@+id/view_all_verification_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="View All"
-                android:textColor="#007AFF"
-                app:layout_constraintBottom_toBottomOf="@id/verification_queue_title"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@id/verification_queue_title" />
+                <TextView
+                    android:id="@+id/verification_queue_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="Verification Queue"
+                    android:textColor="@android:color/black"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/verification_queue_recycler_view"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:nestedScrollingEnabled="false"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/verification_queue_title"
-                tools:itemCount="2"
-                tools:listitem="@layout/item_verification_queue" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/verification_queue_recycler_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:nestedScrollingEnabled="false"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    tools:itemCount="2"
+                    tools:listitem="@layout/item_verification_queue" />
+
+            </LinearLayout>
 
             <!-- Services -->
             <TextView
@@ -300,7 +296,7 @@
                 android:textSize="18sp"
                 android:textStyle="bold"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/verification_queue_recycler_view" />
+                app:layout_constraintTop_toBottomOf="@id/verification_queue_container" />
 
             <TextView
                 android:id="@+id/view_all_services_text"
