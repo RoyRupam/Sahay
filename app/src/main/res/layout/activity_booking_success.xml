@@ -107,10 +107,10 @@
 
             <ImageView
                 android:id="@+id/service_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:layout_marginTop="16dp"
-                android:src="@android:drawable/ic_menu_manage"
+                android:src="@drawable/service_not_found"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/booking_summary_label" />
 
@@ -148,10 +148,10 @@
 
             <ImageView
                 android:id="@+id/schedule_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:layout_marginTop="16dp"
-                android:src="@android:drawable/ic_menu_today"
+                android:src="@drawable/ic_calender"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/service_name" />
 
