@@ -54,7 +54,7 @@
             android:background="@drawable/edit_text_background"
             android:drawableStart="@android:drawable/ic_menu_search"
             android:drawablePadding="12dp"
-            android:hint="Find help for cleaning, cooking..."
+            android:hint="Find help for cleaning..."
             android:padding="12dp"
             app:layout_constraintEnd_toStartOf="@+id/filter_button"
             app:layout_constraintStart_toStartOf="parent"
