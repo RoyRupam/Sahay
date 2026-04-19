@@ -127,7 +127,6 @@ public class BookingFragment extends Fragment {
 
     private void fetchStandardBookings(String userId) {
         String idField = userRole.equals("helper") ? "helperId" : "customerId";
-
         bookingList.clear();
 
         if(currentFilterStatus.equals(BookingStatus.CONFIRMED.getValue())) {
