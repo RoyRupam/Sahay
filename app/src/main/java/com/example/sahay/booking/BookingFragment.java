@@ -71,7 +71,7 @@ public class BookingFragment extends Fragment {
         binding.tabRequested.setSelected(true);
 
         binding.tabRequested.setOnClickListener(v -> selectTab(binding.tabRequested, BookingStatus.PENDING.getValue(), "AWAITING CONFIRMATION"));
-        binding.tabUpcoming.setOnClickListener(v -> selectTab(binding.tabUpcoming, BookingStatus.CONFIRMED.getValue(), "UPCOMING BOOKINGS"));
+        binding.tabUpcoming.setOnClickListener(v -> selectTab(binding.tabUpcoming, BookingStatus.CONFIRMED.getValue(), "ACTIVE & UPCOMING BOOKINGS"));
         binding.tabCompleted.setOnClickListener(v -> selectTab(binding.tabCompleted, BookingStatus.COMPLETED.getValue(), "COMPLETED BOOKINGS"));
     }
 
@@ -128,6 +128,24 @@ public class BookingFragment extends Fragment {
     private void fetchStandardBookings(String userId) {
         String idField = userRole.equals("helper") ? "helperId" : "customerId";
 
+        bookingList.clear();
+
+        if(currentFilterStatus.equals(BookingStatus.CONFIRMED.getValue())) {
+            db.collection("bookings")
+                    .whereEqualTo(idField, userId)
+                    .whereEqualTo("status", BookingStatus.ACTIVE.getValue())
+                    .orderBy("createdAt", Query.Direction.DESCENDING)
+                    .get()
+                    .addOnCompleteListener(task -> {
+                        if (isAdded() && task.isSuccessful()) {
+                            for (QueryDocumentSnapshot document : task.getResult()) {
+                                bookingList.add(document.toObject(BookingModel.class));
+                            }
+                            updateUI();
+                        }
+                    });
+        }
+
         db.collection("bookings")
                 .whereEqualTo(idField, userId)
                 .whereEqualTo("status", currentFilterStatus)
@@ -135,7 +153,6 @@ public class BookingFragment extends Fragment {
                 .get()
                 .addOnCompleteListener(task -> {
                     if (isAdded() && task.isSuccessful()) {
-                        bookingList.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
                             bookingList.add(document.toObject(BookingModel.class));
                         }
