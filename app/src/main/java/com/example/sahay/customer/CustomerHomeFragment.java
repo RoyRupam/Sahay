@@ -21,6 +21,7 @@ import com.example.sahay.models.CustomerModel;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.ServiceModel;
 import com.example.sahay.models.UserAddress;
+import com.example.sahay.profile_settings.NotificationActivity;
 import com.example.sahay.utils.BookingStatus;
 import com.example.sahay.utils.UserStatus;
 import com.google.firebase.Timestamp;
@@ -70,6 +71,10 @@ public class CustomerHomeFragment extends Fragment {
         fetchHelpersFromFirestore();
         fetchUserNameAndLocation();
         fetchUpcomingBooking();
+
+        binding.notificationBell.setOnClickListener(v -> {
+            startActivity(new Intent(requireContext(), NotificationActivity.class));
+        });
         
         binding.bookNowButton.setOnClickListener(v -> {
             startActivity(new Intent(requireContext(), ChooseServiceActivity.class));

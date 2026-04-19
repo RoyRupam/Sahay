@@ -1,6 +1,7 @@
 package com.example.sahay.helper;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Bundle;
@@ -23,6 +24,7 @@ import com.example.sahay.models.BookingModel;
 import com.example.sahay.models.CustomerModel;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.ServiceModel;
+import com.example.sahay.profile_settings.NotificationActivity;
 import com.example.sahay.utils.BookingStatus;
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
@@ -56,6 +58,11 @@ public class HelperHomeFragment extends Fragment {
         binding = FragmentHelperHomeBinding.inflate(inflater, container, false);
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
+
+        binding.notificationBell.setOnClickListener(v -> {
+            startActivity(new Intent(requireContext(), NotificationActivity.class));
+        });
+
         return binding.getRoot();
     }
 
