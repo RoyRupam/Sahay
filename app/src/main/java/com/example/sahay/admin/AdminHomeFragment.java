@@ -80,7 +80,6 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
     }
 
     private void fetchBookingStats() {
-        // Fetch confirmed and active bookings count
         db.collection("bookings")
                 .whereIn("status", Arrays.asList(BookingStatus.CONFIRMED.getValue(), BookingStatus.ACTIVE.getValue()))
                 .get()
@@ -90,14 +89,12 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
                     }
                 });
 
-        // Fetch today's revenue
         Calendar cal = Calendar.getInstance();
         cal.set(Calendar.HOUR_OF_DAY, 0);
         cal.set(Calendar.MINUTE, 0);
         cal.set(Calendar.SECOND, 0);
         cal.set(Calendar.MILLISECOND, 0);
         Date startOfToday = cal.getTime();
-
         db.collection("bookings")
                 .whereGreaterThanOrEqualTo("createdAt", new Timestamp(startOfToday))
                 .get()
@@ -108,7 +105,6 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
                         BookingModel booking = doc.toObject(BookingModel.class);
                         totalRevenue += booking.getTotalAmount();
                     }
-                    
                     NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
                     String formattedRevenue = formatter.format(totalRevenue).replace(".00", "");
                     binding.todayRevenueText.setText(formattedRevenue);

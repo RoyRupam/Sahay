@@ -61,7 +61,6 @@ public class AdminUserFragment extends Fragment implements UserAdapter.OnUserCli
 
     private void fetchUsers() {
         String collection = currentTab.equals("CUSTOMER") ? "customers" : "helpers";
-        
         db.collection(collection)
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .get()
@@ -73,14 +72,14 @@ public class AdminUserFragment extends Fragment implements UserAdapter.OnUserCli
                             String id = document.getId();
                             String name = document.getString("name");
                             String phone = document.getString("phone");
-                            
-                            // Map Firestore document to User model
+
                             User user = new User(id, name, phone);
                             userList.add(user);
                         }
                         adapter.notifyDataSetChanged();
                     } else {
-                        Toast.makeText(getContext(), "Error: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), "Error: " + task.getException().getMessage(),
+                                Toast.LENGTH_SHORT).show();
                     }
                 });
     }

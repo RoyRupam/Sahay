@@ -116,23 +116,17 @@ public class CustomerDashboardActivity extends AppCompatActivity {
     }
 
     private void otpNotification() {
-
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) return;
-
         otpListener = db.collection("bookings")
                 .whereEqualTo("customerId", uid)
                 .whereEqualTo("status", BookingStatus.COMPLETION_REQUESTED.getValue())
                 .addSnapshotListener((snapshots, error) -> {
-
                     if (error != null || snapshots == null || snapshots.isEmpty()) {
                         return;
                     }
-
                     for (DocumentSnapshot doc : snapshots.getDocuments()) {
-
                         String bookingId = doc.getId();
-                        // Fetch OTP from otpVerification collection
                         db.collection("otpVerification").document(bookingId).get()
                                 .addOnSuccessListener(otpDoc -> {
                                     if (otpDoc.exists()) {
@@ -159,17 +153,13 @@ public class CustomerDashboardActivity extends AppCompatActivity {
                     WindowManager.LayoutParams.WRAP_CONTENT
             );
         }
-
         TextView otpText = dialog.findViewById(R.id.otp_text);
         otpText.setText(otp);
-
         dialog.findViewById(R.id.close_button).setOnClickListener(v -> {
             dialog.dismiss();
             isOtpDialogShowing = false;
         });
-
         dialog.setOnDismissListener(d -> isOtpDialogShowing = false);
-
         dialog.show();
     }
 

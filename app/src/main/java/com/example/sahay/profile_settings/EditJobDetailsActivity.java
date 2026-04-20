@@ -124,16 +124,13 @@ public class EditJobDetailsActivity extends AppCompatActivity {
                     }
                 });
     }
-
     private void showAddSkillBottomSheet() {
         AddSkillBottomSheet bottomSheet = new AddSkillBottomSheet();
         bottomSheet.setAlreadySelectedSkills(selectedSkillsList);
-        
         bottomSheet.setOnSkillsSelectedListener(newSkills -> {
             if (newSkills != null && !newSkills.isEmpty()) {
                 selectedSkillsList.addAll(newSkills);
                 skillsAdapter.notifyDataSetChanged();
-
                 binding.addSkillMessage.setVisibility(View.GONE);
                 binding.skillsRecyclerView.setVisibility(View.VISIBLE);
             }
@@ -179,13 +176,15 @@ public class EditJobDetailsActivity extends AppCompatActivity {
         db.collection("helpers").document(mAuth.getUid())
                 .update("jobDetails", currentJobDetails)
                 .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(this, "Job details updated successfully", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Job details updated successfully",
+                            Toast.LENGTH_SHORT).show();
                     finish();
                 })
                 .addOnFailureListener(e -> {
                     binding.saveButton.setEnabled(true);
                     binding.saveButton.setText("Save Changes");
-                    Toast.makeText(this, "Failed to update: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Failed to update: " + e.getMessage(),
+                            Toast.LENGTH_SHORT).show();
                 });
     }
 }

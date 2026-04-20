@@ -91,7 +91,6 @@ public class BookingHistoryActivity extends AppCompatActivity {
 
     private void fetchCompletedBookings(String uid) {
         String idField = "customer".equals(userRole) ? "customerId" : "helperId";
-
         db.collection("bookings")
                 .whereEqualTo(idField, uid)
                 .whereEqualTo("status", BookingStatus.COMPLETED.getValue())
@@ -101,28 +100,22 @@ public class BookingHistoryActivity extends AppCompatActivity {
                     completedBookingsList.clear();
                     double totalAmount = 0;
                     int platformFee = 15;
-
                     if (queryDocumentSnapshots.isEmpty()) {
                         binding.totalAmountValue.setText("₹0");
                         adapter.notifyDataSetChanged();
                         return;
                     }
-
                     final int total = queryDocumentSnapshots.size();
                     final int[] processed = {0};
-
                     for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
                         BookingModel booking = doc.toObject(BookingModel.class);
-                        
                         if ("customer".equals(userRole)) {
                             totalAmount += booking.getTotalAmount();
                         } else {
                             totalAmount += (booking.getTotalAmount() - platformFee);
                         }
-
                         fetchFullDetails(booking, total, processed);
                     }
-
                     binding.totalAmountValue.setText(String.format(Locale.getDefault(), "₹%.0f", totalAmount));
                 })
                 .addOnFailureListener(e -> {

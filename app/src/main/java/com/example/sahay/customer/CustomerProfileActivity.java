@@ -70,7 +70,7 @@ public class CustomerProfileActivity extends AppCompatActivity {
     private void populateUi(CustomerModel customer) {
         binding.customerName.setText(customer.getName());
         
-        String joinDate = "Sahay Member";
+        String joinDate = "Sahay Customer";
         if (customer.getCreatedAt() != null) {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy", Locale.getDefault());
             joinDate = "Joined Sahay in " + sdf.format(customer.getCreatedAt().toDate());

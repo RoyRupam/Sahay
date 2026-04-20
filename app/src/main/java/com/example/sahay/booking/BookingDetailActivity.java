@@ -221,7 +221,8 @@ public class BookingDetailActivity extends AppCompatActivity {
                                 updateHelperJobStats(currentBooking.getHelperId(), rating);
                             });
                 })
-                .addOnFailureListener(e -> Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> Toast.makeText(this, "Error: " + e.getMessage(),
+                        Toast.LENGTH_SHORT).show());
     }
 
     private void updateHelperJobStats(String helperId, float newRating) {
@@ -236,7 +237,8 @@ public class BookingDetailActivity extends AppCompatActivity {
                         db.collection("helpers").document(helperId)
                                 .update("jobDetails", details)
                                 .addOnSuccessListener(aVoid -> {
-                                    Toast.makeText(this, "Feedback submitted successfully", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(this, "Feedback submitted successfully",
+                                            Toast.LENGTH_SHORT).show();
                                     currentBooking.setRatingGiven(true);
                                     handleFeedbackVisibility();
                                 });
@@ -482,7 +484,10 @@ public class BookingDetailActivity extends AppCompatActivity {
                             binding.locationValue.setText(address.getAddressLine());
                             viewLocation(customer);
                         }
-                        Glide.with(this).load(customer.getProfileImage()).placeholder(R.drawable.profile_placeholder).into(binding.customerProfileImage);
+                        Glide.with(this)
+                                .load(customer.getProfileImage())
+                                .placeholder(R.drawable.profile_placeholder)
+                                .into(binding.customerProfileImage);
                     }
                 });
     }
@@ -510,7 +515,10 @@ public class BookingDetailActivity extends AppCompatActivity {
                         helperPhone = helper.getPhone();
                         binding.helperName.setText(helper.getName());
                         binding.helperRole.setText("Service Helper");
-                        Glide.with(this).load(helper.getProfileImage()).placeholder(R.drawable.profile_placeholder).into(binding.helperProfileImage);
+                        Glide.with(this)
+                                .load(helper.getProfileImage())
+                                .placeholder(R.drawable.profile_placeholder)
+                                .into(binding.helperProfileImage);
                     }
                 });
     }

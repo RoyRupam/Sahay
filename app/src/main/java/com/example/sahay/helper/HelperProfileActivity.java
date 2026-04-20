@@ -114,11 +114,13 @@ public class HelperProfileActivity extends AppCompatActivity {
                             populateUi(helper);
                         }
                     } else {
-                        Toast.makeText(this, "Helper not found", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Helper not found",
+                                Toast.LENGTH_SHORT).show();
                     }
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Error fetching details: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Error fetching details: " + e.getMessage(),
+                            Toast.LENGTH_SHORT).show();
                 });
     }
 
@@ -217,12 +219,9 @@ public class HelperProfileActivity extends AppCompatActivity {
             Toast.makeText(this, "Please select a service to proceed", Toast.LENGTH_SHORT).show();
             return;
         }
-
         if (helper == null) return;
-
         Chip selectedChip = findViewById(checkedChipId);
         String serviceName = selectedChip.getText().toString();
-
         // Fetch service price from Firestore before navigating
         db.collection("services").whereEqualTo("name", serviceName).limit(1).get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {

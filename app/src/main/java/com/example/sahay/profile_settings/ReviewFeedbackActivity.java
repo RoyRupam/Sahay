@@ -78,7 +78,8 @@ public class ReviewFeedbackActivity extends AppCompatActivity {
                     }
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Error fetching feedbacks: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Error fetching feedbacks: " + e.getMessage(),
+                            Toast.LENGTH_SHORT).show();
                 });
     }
 }

@@ -283,7 +283,6 @@ public class AddEditServiceBottomSheet extends BottomSheetDialogFragment {
                 publicId,
                 Timestamp.now()
         );
-
         firestore.collection("services")
                 .document(serviceId)
                 .set(service)

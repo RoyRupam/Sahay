@@ -103,19 +103,17 @@ public class OTPVerificationActivity extends AppCompatActivity {
                 .document(bookingId)
                 .get()
                 .addOnSuccessListener(doc -> {
-
                     Long storedOtp = doc.getLong("otp");
-
                     if (storedOtp != null && storedOtp.equals(enteredOtp)) {
 
-                        db.collection("bookings").document(bookingId).get().addOnSuccessListener(bookingDoc -> {
+                        db.collection("bookings").document(bookingId).get()
+                                .addOnSuccessListener(bookingDoc -> {
                             String helperId = bookingDoc.getString("helperId");
                             if (helperId != null) {
                                 db.collection("helpers").document(helperId)
                                         .update("jobDetails.jobsCompleted", FieldValue.increment(1));
                             }
                         });
-
                         db.collection("bookings")
                                 .document(bookingId)
                                 .update("status", BookingStatus.COMPLETED.getValue());
@@ -124,17 +122,20 @@ public class OTPVerificationActivity extends AppCompatActivity {
                                 .document(bookingId)
                                 .update("verified", true)
                                 .addOnSuccessListener(aVoid -> {
-                                    Toast.makeText(this, "Booking Completed Successfully", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(this, "Booking Completed Successfully",
+                                            Toast.LENGTH_SHORT).show();
                                     startActivity(new Intent(this, BookingCompletedActivity.class));
                                     finish();
                                 });
                     } else {
                         attemptCount++;
                         if (attemptCount >= MAX_ATTEMPTS) {
-                            Toast.makeText(this, "Maximum attempts reached. Booking reset to active.", Toast.LENGTH_LONG).show();
+                            Toast.makeText(this, "Maximum attempts reached. Booking reset to active.",
+                                    Toast.LENGTH_LONG).show();
                             setStatusToActive(bookingId);
                         } else {
-                            Toast.makeText(this, "Wrong OTP. " + (MAX_ATTEMPTS - attemptCount) + " attempts left.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "Wrong OTP. " + (MAX_ATTEMPTS - attemptCount) + " attempts left.",
+                                    Toast.LENGTH_SHORT).show();
                         }
                     }
                 });

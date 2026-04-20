@@ -110,7 +110,8 @@ public class HelperHomeFragment extends Fragment {
                         binding.onlineSwitch.setChecked(helper.isAvailability());
                         updateOnlineStatusText(helper.isAvailability());
 
-                        binding.onlineSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                        binding.onlineSwitch.setOnCheckedChangeListener((buttonView,
+                                                                         isChecked) -> {
                             updateAvailabilityStatus(helperId, isChecked);
                         });
                     }
@@ -123,7 +124,8 @@ public class HelperHomeFragment extends Fragment {
                 .addOnSuccessListener(aVoid -> {
                     if (binding == null) return;
                     updateOnlineStatusText(isAvailable);
-                    Toast.makeText(getContext(), isAvailable ? "You are now Online" : "You are now Offline", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), isAvailable ? "You are now Online" : "You are now Offline",
+                            Toast.LENGTH_SHORT).show();
                 })
                 .addOnFailureListener(e -> {
                     if (binding == null) return;
@@ -196,7 +198,8 @@ public class HelperHomeFragment extends Fragment {
                         totalEarnings += (booking.getTotalAmount() - platformFee);
                     }
                     
-                    binding.weeklyEarningsAmount.setText(String.format(Locale.getDefault(), "₹%.0f", totalEarnings));
+                    binding.weeklyEarningsAmount.setText(String.format(Locale.getDefault(),
+                            "₹%.0f", totalEarnings));
                 });
     }
 
@@ -217,7 +220,8 @@ public class HelperHomeFragment extends Fragment {
 
         db.collection("bookings")
                 .whereEqualTo("helperId", helperId)
-                .whereIn("status", Arrays.asList(BookingStatus.ACTIVE.getValue(), BookingStatus.CONFIRMED.getValue()))
+                .whereIn("status", Arrays.asList(BookingStatus.ACTIVE.getValue(),
+                        BookingStatus.CONFIRMED.getValue()))
                 .whereGreaterThanOrEqualTo("startTime", new Timestamp(startOfDay))
                 .whereLessThanOrEqualTo("startTime", new Timestamp(endOfDay))
                 .orderBy("startTime", Query.Direction.ASCENDING)
@@ -255,9 +259,10 @@ public class HelperHomeFragment extends Fragment {
                             .get()
                             .addOnCompleteListener(task -> {
                                 if (isAdded() && task.isSuccessful()) {
-                                    SharedPreferences prefs = requireContext().getSharedPreferences("SahayPrefs", Context.MODE_PRIVATE);
-                                    Set<String> rejectedIds = prefs.getStringSet("rejected_booking_ids", new HashSet<>());
-
+                                    SharedPreferences prefs = requireContext().getSharedPreferences("SahayPrefs",
+                                            Context.MODE_PRIVATE);
+                                    Set<String> rejectedIds = prefs.getStringSet("rejected_booking_ids",
+                                            new HashSet<>());
                                     List<BookingModel> allPending = new ArrayList<>();
                                     for (QueryDocumentSnapshot doc : task.getResult()) {
                                         BookingModel booking = doc.toObject(BookingModel.class);
@@ -265,7 +270,8 @@ public class HelperHomeFragment extends Fragment {
                                             allPending.add(booking);
                                         }
                                     }
-                                    allPending.removeIf(bookingModel -> bookingModel.getHelperId() != null && !bookingModel.getHelperId().equals(helperId));
+                                    allPending.removeIf(bookingModel -> bookingModel.getHelperId() != null &&
+                                            !bookingModel.getHelperId().equals(helperId));
                                     filterBookings(helper, allPending);
                                 }
                             });

@@ -213,7 +213,8 @@ public class CustomerHomeFragment extends Fragment {
                         serviceAdapter.notifyDataSetChanged();
                     } else {
                         if (getContext() != null) {
-                            Toast.makeText(getContext(), "Error getting services: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getContext(), "Error getting services: " +
+                                    task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                         }
                     }
                 });
@@ -235,7 +236,8 @@ public class CustomerHomeFragment extends Fragment {
                         helperAdapter.notifyDataSetChanged();
                     } else {
                         if (getContext() != null) {
-                            Toast.makeText(getContext(), "Error getting helpers: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getContext(), "Error getting helpers: " +
+                                    task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                         }
                     }
                 });

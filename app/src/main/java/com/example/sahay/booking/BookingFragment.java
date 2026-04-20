@@ -161,9 +161,6 @@ public class BookingFragment extends Fragment {
     }
 
     private void fetchAvailableRequestsForHelper(String helperId) {
-        // Add progress bar
-        
-        // 1. Get Helper Details (City, Location, WorkTypes)
         db.collection("helpers").document(helperId).get()
                 .addOnSuccessListener(helperDoc -> {
                     HelperModel helper = helperDoc.toObject(HelperModel.class);
@@ -171,19 +168,13 @@ public class BookingFragment extends Fragment {
                         // Add progress bar
                         return;
                     }
-
-                    // 2. Fetch all Pending Bookings
                     db.collection("bookings")
                             .whereEqualTo("status", BookingStatus.PENDING.getValue())
                             .orderBy("createdAt", Query.Direction.DESCENDING)
                             .get()
                             .addOnCompleteListener(task -> {
-                                if (!isAdded() || !task.isSuccessful()) {
-                                    // Add progress bar
-                                    return;
-                                }
-
-                                SharedPreferences prefs = requireContext().getSharedPreferences("SahayPrefs", Context.MODE_PRIVATE);
+                                SharedPreferences prefs = requireContext().getSharedPreferences("SahayPrefs",
+                                        Context.MODE_PRIVATE);
                                 Set<String> rejectedIds = prefs.getStringSet("rejected_booking_ids", new HashSet<>());
 
                                 List<BookingModel> allPending = new ArrayList<>();
@@ -193,7 +184,8 @@ public class BookingFragment extends Fragment {
                                         allPending.add(booking);
                                     }
                                 }
-                                allPending.removeIf(bookingModel -> bookingModel.getHelperId() != null && !bookingModel.getHelperId().equals(helperId));
+                                allPending.removeIf(bookingModel -> bookingModel.getHelperId() != null &&
+                                        !bookingModel.getHelperId().equals(helperId));
                                 filterAndAddBookings(helper, allPending);
                             });
                 });

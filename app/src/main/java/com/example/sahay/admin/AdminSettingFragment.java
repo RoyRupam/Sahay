@@ -76,10 +76,10 @@ public class AdminSettingFragment extends Fragment {
                     if (binding == null) return;
                     db.collection("helpers").get()
                             .addOnSuccessListener(queryDocumentSnapshots2 -> {
-                                binding.totalUsersValue.setText(String.valueOf(queryDocumentSnapshots1.size() + queryDocumentSnapshots2.size()));
+                                binding.totalUsersValue.setText(String.valueOf(queryDocumentSnapshots1.size() +
+                                        queryDocumentSnapshots2.size()));
                             });
         });
-
         // 2. Fetch Completed Bookings and Total Earnings
         db.collection("bookings")
                 .whereEqualTo("status", BookingStatus.COMPLETED.getValue())
@@ -89,33 +89,30 @@ public class AdminSettingFragment extends Fragment {
                     
                     int completedCount = queryDocumentSnapshots.size();
                     double totalEarnings = 0;
-                    
                     for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
                         BookingModel booking = doc.toObject(BookingModel.class);
                         totalEarnings += booking.getTotalAmount();
                     }
-                    
                     binding.completedBookingsValue.setText(String.valueOf(completedCount));
-                    binding.totalEarningsValue.setText(String.format(Locale.getDefault(), "₹%.0f", totalEarnings));
+                    binding.totalEarningsValue.setText(String.format(Locale.getDefault(),
+                            "₹%.0f", totalEarnings));
                 });
 
         // 3. Fetch Average Rating from feedbacks
-        db.collection("feedbacks").get().addOnSuccessListener(queryDocumentSnapshots -> {
+        db.collection("feedbacks").get().addOnSuccessListener(
+                queryDocumentSnapshots -> {
             if (binding == null) return;
             
             if (queryDocumentSnapshots.isEmpty()) {
                 binding.averageRatingValue.setText("0.0");
                 return;
             }
-
             double sumRatings = 0;
             int count = queryDocumentSnapshots.size();
-            
             for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
                 FeedbackModel feedback = doc.toObject(FeedbackModel.class);
                 sumRatings += feedback.getRating();
             }
-            
             double average = sumRatings / count;
             binding.averageRatingValue.setText(String.format(Locale.getDefault(), "%.1f", average));
         });

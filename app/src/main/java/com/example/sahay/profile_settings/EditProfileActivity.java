@@ -138,7 +138,6 @@ public class EditProfileActivity extends AppCompatActivity {
                         binding.fullNameInput.setText(doc.getString("name"));
                         binding.phoneNumberInput.setText(doc.getString("phone"));
                         binding.emailInput.setText(doc.getString("email"));
-
                         Map<String, Object> addressMap = (Map<String, Object>) doc.get("address");
                         if (addressMap != null) {
                             binding.addressLineInput.setText((String) addressMap.get("addressLine"));
@@ -146,13 +145,11 @@ public class EditProfileActivity extends AppCompatActivity {
                             binding.stateInput.setText((String) addressMap.get("state"));
                             binding.pincodeInput.setText((String) addressMap.get("pincode"));
                         }
-
                         GeoPoint geoPoint = doc.getGeoPoint("location");
                         if (geoPoint != null) {
                             latitude = geoPoint.getLatitude();
                             longitude = geoPoint.getLongitude();
                         }
-
                         currentImageUrl = doc.getString("profileImage");
                         Glide.with(this)
                                 .load(currentImageUrl)

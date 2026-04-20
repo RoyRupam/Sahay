@@ -192,7 +192,7 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
 
         Map<String, Object> userMap = new HashMap<>();
         userMap.put("uid", uid);
-        userMap.put("userType", "helper");
+        userMap.put("userType", "customer");
         userMap.put("createdAt", Timestamp.now());
 
         db.collection("users").document(uid).set(userMap);
