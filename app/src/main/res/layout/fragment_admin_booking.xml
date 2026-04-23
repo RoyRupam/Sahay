@@ -67,7 +67,6 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_all_time"
-                style="@style/Widget.MaterialComponents.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
@@ -78,29 +77,35 @@
                 app:chipStrokeWidth="1dp" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/chip_deep_cleaning"
-                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:id="@+id/chip_today"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
-                android:text="Deep Cleaning"
+                android:text="Today"
                 app:chipCornerRadius="8dp" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/chip_maid_service"
-                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:id="@+id/chip_this_week"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
-                android:text="Maid Service"
+                android:text="This Week"
                 app:chipCornerRadius="8dp" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/chip_cooking"
-                style="@style/Widget.MaterialComponents.Chip.Filter"
+                android:id="@+id/chip_this_month"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Cooking"
+                android:layout_marginEnd="8dp"
+                android:text="This Month"
+                app:chipCornerRadius="8dp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_service_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="Service Name"
                 app:chipCornerRadius="8dp" />
 
         </LinearLayout>

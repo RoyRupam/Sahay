@@ -46,7 +46,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/location_text" />
 
-        <EditText
+        <TextView
             android:id="@+id/search_bar"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -54,24 +54,14 @@
             android:background="@drawable/edit_text_background"
             android:drawableStart="@android:drawable/ic_menu_search"
             android:drawablePadding="12dp"
-            android:hint="Find help for cleaning..."
+            android:text="Find help for cleaning..."
+            android:textSize="18dp"
+            android:textColor="@color/grey"
+            android:gravity="center_vertical"
             android:padding="12dp"
-            app:layout_constraintEnd_toStartOf="@+id/filter_button"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/greeting_text" />
-
-        <ImageButton
-            android:id="@+id/filter_button"
-            android:layout_width="wrap_content"
-            android:layout_height="0dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/edit_text_background"
-            android:padding="12dp"
-            android:src="@android:drawable/ic_menu_sort_by_size"
-            app:layout_constraintBottom_toBottomOf="@id/search_bar"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/search_bar"
-            app:layout_constraintTop_toTopOf="@id/search_bar" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/urgent_help_banner"

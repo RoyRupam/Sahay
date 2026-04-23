@@ -241,42 +241,64 @@
             </LinearLayout>
 
             <!-- Pending Requests -->
-            <TextView
-                android:id="@+id/pending_requests_title"
-                android:layout_width="wrap_content"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/pending_requests_layout"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="Pending Requests"
-                android:textColor="@android:color/black"
-                android:textSize="18sp"
-                android:textStyle="bold"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/stats_layout" />
-
-            <TextView
-                android:id="@+id/view_all_pending_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="View All"
-                android:textColor="#007AFF"
-                app:layout_constraintBottom_toBottomOf="@id/pending_requests_title"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@id/pending_requests_title" />
+                app:layout_constraintTop_toBottomOf="@id/stats_layout">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/pending_requests_recycler_view"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal"
-                android:clipToPadding="false"
-                android:paddingEnd="16dp"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/pending_requests_title"
-                tools:listitem="@layout/item_pending_request"
-                tools:itemCount="2"/>
+                <TextView
+                    android:id="@+id/pending_requests_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="Pending Requests"
+                    android:textColor="@android:color/black"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/view_all_pending_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="View All"
+                    android:textColor="#007AFF"
+                    app:layout_constraintBottom_toBottomOf="@id/pending_requests_title"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="@id/pending_requests_title" />
+
+                <TextView
+                    android:id="@+id/no_pending_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="No Booking Request found currently"
+                    android:textColor="@color/grey"
+                    android:textSize="18sp"
+                    app:layout_constraintTop_toBottomOf="@id/pending_requests_title"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/pending_requests_recycler_view"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal"
+                    android:clipToPadding="false"
+                    android:paddingEnd="16dp"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/pending_requests_title"
+                    tools:listitem="@layout/item_pending_request"
+                    tools:itemCount="2"/>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <!-- Today's Schedule -->
             <TextView
@@ -289,7 +311,7 @@
                 android:textSize="18sp"
                 android:textStyle="bold"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/pending_requests_recycler_view" />
+                app:layout_constraintTop_toBottomOf="@id/pending_requests_layout" />
 
             <TextView
                 android:id="@+id/no_schedule_text"

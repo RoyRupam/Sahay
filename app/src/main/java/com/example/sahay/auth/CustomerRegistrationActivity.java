@@ -1,7 +1,9 @@
 package com.example.sahay.auth;
 
 import android.content.Intent;
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.text.InputType;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -80,6 +82,30 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
                     binding.addressLineInput.setError(message);
                 }
             });
+        });
+
+        binding.passwordVisibility.setOnClickListener(v -> {
+            if (binding.passwordInput.getInputType() == (InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD)) {
+                binding.passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                binding.passwordVisibility.setImageResource(R.drawable.ic_lock_open);
+            } else {
+                binding.passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                binding.passwordVisibility.setImageResource(R.drawable.ic_lock);
+            }
+            binding.passwordInput.setTypeface(Typeface.SANS_SERIF);
+            binding.passwordInput.setSelection(binding.passwordInput.getText().length());
+        });
+
+        binding.confirmPasswordInput.setOnClickListener(v -> {
+            if (binding.confirmPasswordInput.getInputType() == (InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD)) {
+                binding.confirmPasswordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                binding.confirmPasswordVisibility.setImageResource(R.drawable.ic_lock_open);
+            } else {
+                binding.confirmPasswordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                binding.confirmPasswordVisibility.setImageResource(R.drawable.ic_lock);
+            }
+            binding.confirmPasswordInput.setTypeface(Typeface.SANS_SERIF);
+            binding.confirmPasswordInput.setSelection(binding.confirmPasswordInput.getText().length());
         });
 
         binding.createAccountButton.setOnClickListener(view -> {

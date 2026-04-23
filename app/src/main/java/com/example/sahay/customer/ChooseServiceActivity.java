@@ -2,6 +2,8 @@ package com.example.sahay.customer;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Toast;
 
@@ -27,6 +29,7 @@ public class ChooseServiceActivity extends AppCompatActivity {
     private FirebaseFirestore db;
     private ChooseServiceAdapter chooseServiceAdapter;
     private List<ServiceModel> servicesList;
+    private String serviceId = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +45,13 @@ public class ChooseServiceActivity extends AppCompatActivity {
             return insets;
         });
 
+        serviceId = getIntent().getStringExtra("serviceId");
+        boolean isSearch = getIntent().getBooleanExtra("isSearch", false);
+
+        if(isSearch) {
+            binding.searchBar.requestFocus();
+        }
+
         binding.servicesRecyclerView.setLayoutManager(new GridLayoutManager(this, 2));
         db = FirebaseFirestore.getInstance();
         servicesList = new ArrayList<>();
@@ -49,7 +59,6 @@ public class ChooseServiceActivity extends AppCompatActivity {
         chooseServiceAdapter = new ChooseServiceAdapter(servicesList, false, service -> {
             // Update bottom panel when a service is selected
             binding.bottomBar.setVisibility(View.VISIBLE);
-            binding.servicesLayout.setBottom(binding.bottomBar.getTop());
             binding.selectedServicesText.setText(service.getName() + " - ₹" + service.getPrice());
         });
 
@@ -71,6 +80,38 @@ public class ChooseServiceActivity extends AppCompatActivity {
         });
 
         binding.backArrow.setOnClickListener(v -> finish());
+
+        setupSearchBar();
+    }
+
+    private void setupSearchBar() {
+        binding.searchBar.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                filterServices(s.toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+    }
+
+    private void filterServices(String query) {
+        List<ServiceModel> filteredList = new ArrayList<>();
+        if (query.isEmpty()) {
+            filteredList.addAll(servicesList);
+        } else {
+            for (ServiceModel service : servicesList) {
+                if (service.getName().toLowerCase().contains(query.toLowerCase())) {
+                    filteredList.add(service);
+                }
+            }
+        }
+        chooseServiceAdapter.updateList(filteredList);
+        binding.bottomBar.setVisibility(View.GONE);
     }
 
     private void fetchServicesFromFirestore() {
@@ -82,6 +123,11 @@ public class ChooseServiceActivity extends AppCompatActivity {
                         for (QueryDocumentSnapshot document : task.getResult()) {
                             ServiceModel service = document.toObject(ServiceModel.class);
                             servicesList.add(service);
+                            if(serviceId != null && serviceId.equals(service.getServiceId())) {
+                                chooseServiceAdapter.setSelectedPosition(servicesList.indexOf(service));
+                                binding.bottomBar.setVisibility(View.VISIBLE);
+                                binding.selectedServicesText.setText(service.getName() + " - ₹" + service.getPrice());
+                            }
                         }
                         chooseServiceAdapter.notifyDataSetChanged();
                     } else {

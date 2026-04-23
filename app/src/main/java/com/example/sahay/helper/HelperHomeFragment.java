@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
@@ -19,6 +20,7 @@ import com.bumptech.glide.Glide;
 import com.example.sahay.R;
 import com.example.sahay.adapters.PendingRequestAdapter;
 import com.example.sahay.adapters.TodayScheduleAdapter;
+import com.example.sahay.booking.BookingFragment;
 import com.example.sahay.databinding.FragmentHelperHomeBinding;
 import com.example.sahay.models.BookingModel;
 import com.example.sahay.models.CustomerModel;
@@ -61,6 +63,11 @@ public class HelperHomeFragment extends Fragment {
 
         binding.notificationBell.setOnClickListener(v -> {
             startActivity(new Intent(requireContext(), NotificationActivity.class));
+        });
+
+        binding.viewAllPendingText.setOnClickListener(v -> {    if (getActivity() instanceof HelperDashboardActivity) {
+            ((HelperDashboardActivity) getActivity()).switchToBookingFragment();
+        }
         });
 
         return binding.getRoot();
@@ -342,8 +349,10 @@ public class HelperHomeFragment extends Fragment {
             pendingRequestAdapter.notifyDataSetChanged();
             if (pendingBookingsList.isEmpty()) {
                 binding.pendingRequestsRecyclerView.setVisibility(View.GONE);
+                binding.noPendingText.setVisibility(View.VISIBLE);
             } else {
                 binding.pendingRequestsRecyclerView.setVisibility(View.VISIBLE);
+                binding.noPendingText.setVisibility(View.GONE);
             }
         }
     }

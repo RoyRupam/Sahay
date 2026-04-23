@@ -56,7 +56,9 @@ public class CustomerHomeFragment extends Fragment {
         // Services setup
         servicesList = new ArrayList<>();
         serviceAdapter = new ServiceAdapter(servicesList, false, service -> {
-            // Handle service click
+            Intent intent = new Intent(requireContext(), ChooseServiceActivity.class);
+            intent.putExtra("serviceId", service.getServiceId());
+            startActivity(intent);
         });
         binding.servicesRecyclerView.setLayoutManager(new GridLayoutManager(getContext(), 3));
         binding.servicesRecyclerView.setAdapter(serviceAdapter);
@@ -74,6 +76,12 @@ public class CustomerHomeFragment extends Fragment {
 
         binding.notificationBell.setOnClickListener(v -> {
             startActivity(new Intent(requireContext(), NotificationActivity.class));
+        });
+
+        binding.searchBar.setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), ChooseServiceActivity.class);
+            intent.putExtra("isSearch", true);
+            startActivity(intent);
         });
         
         binding.bookNowButton.setOnClickListener(v -> {

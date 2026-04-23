@@ -51,12 +51,12 @@ public class CustomerDashboardActivity extends AppCompatActivity {
             binding.bottomNav.setVisibility(isKeyboardVisible ? View.GONE : View.VISIBLE);
             binding.fab.setVisibility(isKeyboardVisible ? View.GONE : View.VISIBLE);
 
-            int bottomSpace = 0;
-            if (isKeyboardVisible) {
-                bottomSpace = imeInsets.bottom;
-            }
-
-            binding.fragmentContainer.setPadding(0, 0, 0, bottomSpace);
+            binding.fragmentContainer.setPadding(
+                    0,
+                    0,
+                    0,
+                    isKeyboardVisible ? imeInsets.bottom : 0
+            );
 
             return insets;
         });

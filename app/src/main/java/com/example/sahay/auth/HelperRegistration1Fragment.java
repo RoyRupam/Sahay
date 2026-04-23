@@ -8,12 +8,10 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import com.example.sahay.R;
 import com.example.sahay.databinding.FragmentHelperRegistration1Binding;
 import com.example.sahay.models.UserAddress;
 import com.example.sahay.utils.LocationHelper;
 import com.example.sahay.utils.RegistrationValidation;
-import com.google.firebase.firestore.GeoPoint;
 
 import java.util.HashMap;
 import java.util.Map;

@@ -1,7 +1,9 @@
 package com.example.sahay.auth;
 
 import android.content.Intent;
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.text.InputType;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -40,6 +42,36 @@ public class LoginActivity extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
+        });
+
+        binding.passwordVisibility.setOnClickListener(v -> {
+            if (binding.passwordInput.getInputType() == (InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD)) {
+                binding.passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                binding.passwordVisibility.setImageResource(R.drawable.ic_lock_open);
+            } else {
+                binding.passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                binding.passwordVisibility.setImageResource(R.drawable.ic_lock);
+            }
+            binding.passwordInput.setTypeface(Typeface.SANS_SERIF);
+            binding.passwordInput.setSelection(binding.passwordInput.getText().length());
+        });
+
+        binding.forgotPassword.setOnClickListener(view -> {
+            String email = binding.emailInput.getText().toString().trim();
+
+            if (!RegistrationValidation.isValidEmail(email)) {
+                Toast.makeText(this, "Enter valid email", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            mAuth.sendPasswordResetEmail(email)
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            Toast.makeText(this, "Reset link sent to email", Toast.LENGTH_LONG).show();
+                        } else {
+                            Toast.makeText(this, "Error: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
+                        }
+                    });
         });
 
         binding.loginButton.setOnClickListener(view -> {

@@ -1,6 +1,10 @@
 package com.example.sahay.admin;
 
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,11 +20,13 @@ import com.example.sahay.databinding.FragmentAdminBookingBinding;
 import com.example.sahay.models.BookingModel;
 import com.example.sahay.models.CompletedBooking;
 import com.example.sahay.utils.BookingStatus;
+import com.google.android.material.chip.Chip;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
@@ -28,8 +34,12 @@ public class AdminBookingFragment extends Fragment {
 
     private FragmentAdminBookingBinding binding;
     private FirebaseFirestore db;
-    private List<CompletedBooking> completedBookingsList = new ArrayList<>();
+    private List<CompletedBooking> allBookingsList = new ArrayList<>();
+    private List<CompletedBooking> filteredList = new ArrayList<>();
     private CompletedBookingAdapter adapter;
+    private String currentTimeFilter = "all"; // all, today, week, month
+    private boolean searchByService = false;
+    private String currentSearchQuery = "";
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -52,12 +62,65 @@ public class AdminBookingFragment extends Fragment {
             }
         });
 
+        setupChips();
+        setupSearch();
         setupRecyclerView();
         fetchCompletedBookings();
     }
 
+    private void setupChips() {
+        binding.chipAllTime.setOnClickListener(v -> {
+            currentTimeFilter = "all";
+            searchByService = false;
+            binding.searchBar.setHint("Search by helper or customer...");
+            applyFilters();
+        });
+        binding.chipToday.setOnClickListener(v -> {
+            currentTimeFilter = "today";
+            searchByService = false;
+            binding.searchBar.setHint("Search by helper or customer...");
+            applyFilters();
+        });
+        binding.chipThisWeek.setOnClickListener(v -> {
+            currentTimeFilter = "week";
+            searchByService = false;
+            binding.searchBar.setHint("Search by helper or customer...");
+            applyFilters();
+        });
+        binding.chipThisMonth.setOnClickListener(v -> {
+            currentTimeFilter = "month";
+            searchByService = false;
+            binding.searchBar.setHint("Search by helper or customer...");
+            applyFilters();
+        });
+        binding.chipServiceName.setOnClickListener(v -> {
+            searchByService = true;
+            binding.searchBar.setHint("Search by service name...");
+            applyFilters();
+        });
+
+        // Initial color state
+        handleChipSelectionColor(binding.chipAllTime.getId());
+    }
+
+    private void setupSearch() {
+        binding.searchBar.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                currentSearchQuery = s.toString().toLowerCase().trim();
+                applyFilters();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+    }
+
     private void setupRecyclerView() {
-        adapter = new CompletedBookingAdapter(completedBookingsList);
+        adapter = new CompletedBookingAdapter(filteredList);
         binding.completedBookingsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.completedBookingsRecyclerView.setAdapter(adapter);
     }
@@ -65,14 +128,14 @@ public class AdminBookingFragment extends Fragment {
     private void fetchCompletedBookings() {
         db.collection("bookings")
                 .whereEqualTo("status", BookingStatus.COMPLETED.getValue())
-                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .orderBy("endTime", Query.Direction.DESCENDING)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     if (binding == null) return;
-                    completedBookingsList.clear();
+                    allBookingsList.clear();
                     
                     if (queryDocumentSnapshots.isEmpty()) {
-                        adapter.notifyDataSetChanged();
+                        applyFilters();
                         return;
                     }
 
@@ -92,18 +155,15 @@ public class AdminBookingFragment extends Fragment {
     }
 
     private void fetchFullDetails(BookingModel booking, int total, int[] processed) {
-        // Fetch Service Name
         db.collection("services").document(booking.getServiceId()).get()
                 .addOnSuccessListener(serviceDoc -> {
                     String serviceName = serviceDoc.getString("name");
 
-                    // Fetch Customer Name and Image
                     db.collection("customers").document(booking.getCustomerId()).get()
                             .addOnSuccessListener(customerDoc -> {
                                 String customerName = customerDoc.getString("name");
                                 String customerImage = customerDoc.getString("profileImage");
 
-                                // Fetch Helper Name and Image
                                 db.collection("helpers").document(booking.getHelperId()).get()
                                         .addOnSuccessListener(helperDoc -> {
                                             String helperName = helperDoc.getString("name");
@@ -115,12 +175,12 @@ public class AdminBookingFragment extends Fragment {
                                                     String.format(Locale.getDefault(), "₹%.0f", booking.getTotalAmount()),
                                                     helperName,
                                                     customerName,
-                                                    booking.getCreatedAt(), // Using createdAt as completion date placeholder
+                                                    booking.getEndTime(),
                                                     helperImage,
                                                     customerImage
                                             );
 
-                                            completedBookingsList.add(completed);
+                                            allBookingsList.add(completed);
                                             checkProgress(total, processed);
                                         });
                             });
@@ -130,7 +190,92 @@ public class AdminBookingFragment extends Fragment {
     private void checkProgress(int total, int[] processed) {
         processed[0]++;
         if (processed[0] == total) {
-            adapter.notifyDataSetChanged();
+            allBookingsList.sort((a, b) ->
+                    b.getCompletionDate().compareTo(a.getCompletionDate()));
+            applyFilters();
+        }
+    }
+
+    private void applyFilters() {
+        // Handle Chip UI selection
+        if (searchByService) {
+            handleChipSelectionColor(binding.chipServiceName.getId());
+        } else {
+            if ("all".equals(currentTimeFilter)) handleChipSelectionColor(binding.chipAllTime.getId());
+            else if ("today".equals(currentTimeFilter)) handleChipSelectionColor(binding.chipToday.getId());
+            else if ("week".equals(currentTimeFilter)) handleChipSelectionColor(binding.chipThisWeek.getId());
+            else if ("month".equals(currentTimeFilter)) handleChipSelectionColor(binding.chipThisMonth.getId());
+        }
+
+        filteredList.clear();
+
+        Calendar now = Calendar.getInstance();
+        int currentDay = now.get(Calendar.DAY_OF_YEAR);
+        int currentYear = now.get(Calendar.YEAR);
+        int currentWeek = now.get(Calendar.WEEK_OF_YEAR);
+        int currentMonth = now.get(Calendar.MONTH);
+
+        for (CompletedBooking booking : allBookingsList) {
+            boolean matchesTime = true;
+            if (booking.getCompletionDate() != null) {
+                Calendar completionCal = Calendar.getInstance();
+                completionCal.setTime(booking.getCompletionDate().toDate());
+                
+                if ("today".equals(currentTimeFilter)) {
+                    matchesTime = completionCal.get(Calendar.YEAR) == currentYear &&
+                                  completionCal.get(Calendar.DAY_OF_YEAR) == currentDay;
+                } else if ("week".equals(currentTimeFilter)) {
+                    matchesTime = completionCal.get(Calendar.YEAR) == currentYear &&
+                                  completionCal.get(Calendar.WEEK_OF_YEAR) == currentWeek;
+                } else if ("month".equals(currentTimeFilter)) {
+                    matchesTime = completionCal.get(Calendar.YEAR) == currentYear &&
+                                  completionCal.get(Calendar.MONTH) == currentMonth;
+                }
+            }
+
+            boolean matchesSearch = true;
+            if (!currentSearchQuery.isEmpty()) {
+                if (searchByService) {
+                    matchesSearch = booking.getServiceName().toLowerCase().contains(currentSearchQuery);
+                } else {
+                    String helper = booking.getHelperName() != null ? booking.getHelperName().toLowerCase() : "";
+                    String customer = booking.getCustomerName() != null ? booking.getCustomerName().toLowerCase() : "";
+                    matchesSearch = helper.contains(currentSearchQuery) || customer.contains(currentSearchQuery);
+                }
+            }
+
+            if (matchesTime && matchesSearch) {
+                filteredList.add(booking);
+            }
+        }
+
+        binding.recentCompletionsTitle.setText("RECENT COMPLETIONS (" + filteredList.size() + ")");
+        adapter.notifyDataSetChanged();
+    }
+
+    private void handleChipSelectionColor(int checkedId) {
+        int[] chipIds = {
+                binding.chipAllTime.getId(),
+                binding.chipToday.getId(),
+                binding.chipThisWeek.getId(),
+                binding.chipThisMonth.getId(),
+                binding.chipServiceName.getId()
+        };
+
+        for (int id : chipIds) {
+            Chip chip = binding.getRoot().findViewById(id);
+            if (chip == null) continue;
+
+            if (id == checkedId) {
+                chip.setChipBackgroundColor(ColorStateList.valueOf(Color.parseColor("#007AFF")));
+                chip.setTextColor(Color.WHITE);
+                chip.setChipStrokeWidth(0);
+            } else {
+                chip.setChipBackgroundColor(ColorStateList.valueOf(Color.TRANSPARENT));
+                chip.setTextColor(Color.BLACK);
+                chip.setChipStrokeColor(ColorStateList.valueOf(Color.parseColor("#E0E0E0")));
+                chip.setChipStrokeWidth(1f);
+            }
         }
     }
 

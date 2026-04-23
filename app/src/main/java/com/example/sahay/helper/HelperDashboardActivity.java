@@ -101,4 +101,8 @@ public class HelperDashboardActivity extends AppCompatActivity {
                     .commit();
         }
     }
+
+    public void switchToBookingFragment() {
+        binding.bottomNav.setSelectedItemId(R.id.nav_bookings);
+    }
 }

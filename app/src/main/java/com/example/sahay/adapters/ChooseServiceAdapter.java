@@ -11,11 +11,12 @@ import com.bumptech.glide.Glide;
 import com.example.sahay.databinding.ItemChooseServiceBinding;
 import com.example.sahay.models.ServiceModel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ChooseServiceAdapter extends RecyclerView.Adapter<ChooseServiceAdapter.ViewHolder> {
 
-    private final List<ServiceModel> services;
+    private List<ServiceModel> services;
     private boolean isAdminMode;
     private OnServiceClickListener listener;
     private int selectedPosition = -1;
@@ -78,11 +79,22 @@ public class ChooseServiceAdapter extends RecyclerView.Adapter<ChooseServiceAdap
         return services.size();
     }
 
+    public void updateList(List<ServiceModel> newList) {
+        this.services = newList;
+        this.selectedPosition = -1;
+        notifyDataSetChanged();
+    }
+
     public ServiceModel getSelectedService() {
-        if (selectedPosition != -1) {
+        if (selectedPosition != -1 && selectedPosition < services.size()) {
             return services.get(selectedPosition);
         }
         return null;
+    }
+
+    public void setSelectedPosition(int position) {
+        selectedPosition = position;
+        notifyDataSetChanged();
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

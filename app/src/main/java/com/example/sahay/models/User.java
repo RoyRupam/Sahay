@@ -4,6 +4,7 @@ public class User {
     private String userId;
     private String name;
     private String phone;
+    private String status;
 
     public User() {
         // Required for Firestore
@@ -14,10 +15,11 @@ public class User {
         this.phone = phone;
     }
 
-    public User(String userId, String name, String phone) {
+    public User(String userId, String name, String phone, String status) {
         this.userId = userId;
         this.name = name;
         this.phone = phone;
+        this.status = status;
     }
 
     public String getUserId() {
@@ -58,5 +60,13 @@ public class User {
         } else {
             return "";
         }
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 }

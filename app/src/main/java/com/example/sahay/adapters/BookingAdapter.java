@@ -77,7 +77,7 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHold
         if (booking.getStartTime() != null) {
             holder.binding.bookingDate.setText(dateFormat.format(booking.getStartTime().toDate()));
             String start = timeFormat.format(booking.getStartTime().toDate());
-            String end = booking.getEndTime() != null ? timeFormat.format(booking.getEndTime().toDate()) : "";
+            String end = timeFormat.format(booking.getEndTime().toDate());
             holder.binding.bookingTime.setText(start + " - " + end);
         }
 
@@ -96,20 +96,22 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.ViewHold
         String status = booking.getStatus() != null ? booking.getStatus().toUpperCase() : "PENDING";
         holder.binding.statusText.setText(status);
 
-        if (status.equals("PENDING")) {
-            holder.binding.cancelButton.setVisibility(ViewGroup.VISIBLE);
-            holder.binding.statusText.setBackgroundResource(R.drawable.status_pending_bg);
-            holder.binding.statusText.setTextColor(Color.parseColor("#B45309"));
-        }
-        else if (status.equals("CONFIRMED")) {
-            holder.binding.cancelButton.setVisibility(ViewGroup.GONE);
-            holder.binding.statusText.setBackgroundResource(R.drawable.status_confirmed_bg);
-            holder.binding.statusText.setTextColor(Color.parseColor("#1D4ED8"));
-        }
-        else if (status.equals("COMPLETED")) {
-            holder.binding.cancelButton.setVisibility(ViewGroup.GONE);
-            holder.binding.statusText.setBackgroundResource(R.drawable.status_completed_bg);
-            holder.binding.statusText.setTextColor(Color.parseColor("#047857"));
+        switch (status) {
+            case "PENDING":
+                holder.binding.cancelButton.setVisibility(ViewGroup.VISIBLE);
+                holder.binding.statusText.setBackgroundResource(R.drawable.status_pending_bg);
+                holder.binding.statusText.setTextColor(Color.parseColor("#B45309"));
+                break;
+            case "CONFIRMED":
+                holder.binding.cancelButton.setVisibility(ViewGroup.GONE);
+                holder.binding.statusText.setBackgroundResource(R.drawable.status_confirmed_bg);
+                holder.binding.statusText.setTextColor(Color.parseColor("#1D4ED8"));
+                break;
+            case "COMPLETED":
+                holder.binding.cancelButton.setVisibility(ViewGroup.GONE);
+                holder.binding.statusText.setBackgroundResource(R.drawable.status_completed_bg);
+                holder.binding.statusText.setTextColor(Color.parseColor("#047857"));
+                break;
         }
 
         holder.itemView.setOnClickListener(v -> {

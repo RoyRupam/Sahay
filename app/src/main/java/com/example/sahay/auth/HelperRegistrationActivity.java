@@ -55,6 +55,20 @@ public class HelperRegistrationActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+
+            Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
+            boolean isKeyboardVisible = imeInsets.bottom > 0;
+
+            binding.divider.setVisibility(isKeyboardVisible ? View.GONE : View.VISIBLE);
+            binding.submissionButton.setVisibility(isKeyboardVisible ? View.GONE : View.VISIBLE);
+
+            binding.fragmentContainer.setPadding(
+                    0,
+                    0,
+                    0,
+                    isKeyboardVisible ? imeInsets.bottom : 0
+            );
+
             return insets;
         });
 

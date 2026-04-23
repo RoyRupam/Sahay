@@ -56,6 +56,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:background="@color/off_white"
+        app:layout_constraintBottom_toTopOf="@id/bottom_bar"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/app_bar_layout">
 
@@ -87,17 +88,6 @@
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/search_bar" />
-
-        <TextView
-            android:id="@+id/see_all_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            android:text="See All"
-            android:textColor="#007AFF"
-            app:layout_constraintBottom_toBottomOf="@+id/popular_categories_title"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/popular_categories_title" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/services_recycler_view"
