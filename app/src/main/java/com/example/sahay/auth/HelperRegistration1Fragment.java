@@ -1,13 +1,17 @@
 package com.example.sahay.auth;
 
+import android.graphics.Typeface;
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
+import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.example.sahay.R;
 import com.example.sahay.databinding.FragmentHelperRegistration1Binding;
 import com.example.sahay.models.UserAddress;
 import com.example.sahay.utils.LocationHelper;
@@ -24,7 +28,7 @@ public class HelperRegistration1Fragment extends Fragment {
     private double longitude;
 
     @Override
-    public View onCreateView(LayoutInflater inflater,
+    public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container,
                              Bundle savedInstanceState) {
 
@@ -56,6 +60,30 @@ public class HelperRegistration1Fragment extends Fragment {
                 }
             });
 
+        });
+
+        binding.passwordVisibility.setOnClickListener(v -> {
+            if (binding.passwordInput.getInputType() == (InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD)) {
+                binding.passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                binding.passwordVisibility.setImageResource(R.drawable.ic_lock_open);
+            } else {
+                binding.passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                binding.passwordVisibility.setImageResource(R.drawable.ic_lock);
+            }
+            binding.passwordInput.setTypeface(Typeface.SANS_SERIF);
+            binding.passwordInput.setSelection(binding.passwordInput.getText().length());
+        });
+
+        binding.confirmPasswordInput.setOnClickListener(v -> {
+            if (binding.confirmPasswordInput.getInputType() == (InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD)) {
+                binding.confirmPasswordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                binding.confirmPasswordVisibility.setImageResource(R.drawable.ic_lock_open);
+            } else {
+                binding.confirmPasswordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                binding.confirmPasswordVisibility.setImageResource(R.drawable.ic_lock);
+            }
+            binding.confirmPasswordInput.setTypeface(Typeface.SANS_SERIF);
+            binding.confirmPasswordInput.setSelection(binding.confirmPasswordInput.getText().length());
         });
 
         return binding.getRoot();

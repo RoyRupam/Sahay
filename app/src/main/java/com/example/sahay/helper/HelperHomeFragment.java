@@ -6,7 +6,6 @@ import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.Menu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
@@ -20,7 +19,6 @@ import com.bumptech.glide.Glide;
 import com.example.sahay.R;
 import com.example.sahay.adapters.PendingRequestAdapter;
 import com.example.sahay.adapters.TodayScheduleAdapter;
-import com.example.sahay.booking.BookingFragment;
 import com.example.sahay.databinding.FragmentHelperHomeBinding;
 import com.example.sahay.models.BookingModel;
 import com.example.sahay.models.CustomerModel;
@@ -28,6 +26,7 @@ import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.ServiceModel;
 import com.example.sahay.profile_settings.NotificationActivity;
 import com.example.sahay.utils.BookingStatus;
+import com.example.sahay.utils.LoadingDialog;
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -53,6 +52,8 @@ public class HelperHomeFragment extends Fragment {
     private PendingRequestAdapter pendingRequestAdapter;
     private List<BookingModel> todayScheduleList;
     private TodayScheduleAdapter todayScheduleAdapter;
+    private LoadingDialog loader;
+    private int tasksToComplete = 5;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -60,14 +61,16 @@ public class HelperHomeFragment extends Fragment {
         binding = FragmentHelperHomeBinding.inflate(inflater, container, false);
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
+        loader = new LoadingDialog(requireContext());
 
         binding.notificationBell.setOnClickListener(v -> {
             startActivity(new Intent(requireContext(), NotificationActivity.class));
         });
 
-        binding.viewAllPendingText.setOnClickListener(v -> {    if (getActivity() instanceof HelperDashboardActivity) {
-            ((HelperDashboardActivity) getActivity()).switchToBookingFragment();
-        }
+        binding.viewAllPendingText.setOnClickListener(v -> {
+            if (getActivity() instanceof HelperDashboardActivity) {
+                ((HelperDashboardActivity) getActivity()).switchToBookingFragment();
+            }
         });
 
         return binding.getRoot();
@@ -78,11 +81,19 @@ public class HelperHomeFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         setupRecyclerViews();
+        loader.show();
         fetchHelperData();
         fetchAvailableRequests();
         fetchTodayJobStats();
         fetchWeeklyEarnings();
         fetchTodaySchedule();
+    }
+
+    private void checkAndDismissLoader() {
+        tasksToComplete--;
+        if (tasksToComplete <= 0 && loader != null) {
+            loader.dismiss();
+        }
     }
 
     private void setupRecyclerViews() {
@@ -100,12 +111,18 @@ public class HelperHomeFragment extends Fragment {
     }
 
     private void fetchHelperData() {
-        if (mAuth.getCurrentUser() == null) return;
+        if (mAuth.getCurrentUser() == null) {
+            checkAndDismissLoader();
+            return;
+        }
         String helperId = mAuth.getCurrentUser().getUid();
 
         db.collection("helpers").document(helperId).get()
                 .addOnSuccessListener(documentSnapshot -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        checkAndDismissLoader();
+                        return;
+                    }
                     HelperModel helper = documentSnapshot.toObject(HelperModel.class);
                     if (helper != null) {
                         binding.helperName.setText(helper.getName());
@@ -122,7 +139,9 @@ public class HelperHomeFragment extends Fragment {
                             updateAvailabilityStatus(helperId, isChecked);
                         });
                     }
-                });
+                    checkAndDismissLoader();
+                })
+                .addOnFailureListener(e -> checkAndDismissLoader());
     }
 
     private void updateAvailabilityStatus(String helperId, boolean isAvailable) {
@@ -146,7 +165,10 @@ public class HelperHomeFragment extends Fragment {
     }
 
     private void fetchTodayJobStats() {
-        if (mAuth.getCurrentUser() == null) return;
+        if (mAuth.getCurrentUser() == null) {
+            checkAndDismissLoader();
+            return;
+        }
         String helperId = mAuth.getCurrentUser().getUid();
 
         Calendar cal = Calendar.getInstance();
@@ -166,7 +188,10 @@ public class HelperHomeFragment extends Fragment {
                 .whereLessThanOrEqualTo("startTime", new Timestamp(endOfDay))
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        checkAndDismissLoader();
+                        return;
+                    }
                     int totalJobs = queryDocumentSnapshots.size();
                     int completedJobs = 0;
                     for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
@@ -176,11 +201,16 @@ public class HelperHomeFragment extends Fragment {
                         }
                     }
                     binding.jobsTodayCount.setText(completedJobs + " / " + totalJobs);
-                });
+                    checkAndDismissLoader();
+                })
+                .addOnFailureListener(e -> checkAndDismissLoader());
     }
 
     private void fetchWeeklyEarnings() {
-        if (mAuth.getCurrentUser() == null) return;
+        if (mAuth.getCurrentUser() == null) {
+            checkAndDismissLoader();
+            return;
+        }
         String helperId = mAuth.getCurrentUser().getUid();
 
         Calendar cal = Calendar.getInstance();
@@ -196,7 +226,10 @@ public class HelperHomeFragment extends Fragment {
                 .whereGreaterThanOrEqualTo("startTime", new Timestamp(startOfWeek))
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        checkAndDismissLoader();
+                        return;
+                    }
                     double totalEarnings = 0;
                     int platformFee = 15;
                     
@@ -207,11 +240,16 @@ public class HelperHomeFragment extends Fragment {
                     
                     binding.weeklyEarningsAmount.setText(String.format(Locale.getDefault(),
                             "₹%.0f", totalEarnings));
-                });
+                    checkAndDismissLoader();
+                })
+                .addOnFailureListener(e -> checkAndDismissLoader());
     }
 
     private void fetchTodaySchedule() {
-        if (mAuth.getCurrentUser() == null) return;
+        if (mAuth.getCurrentUser() == null) {
+            checkAndDismissLoader();
+            return;
+        }
         String helperId = mAuth.getCurrentUser().getUid();
 
         Calendar cal = Calendar.getInstance();
@@ -234,7 +272,10 @@ public class HelperHomeFragment extends Fragment {
                 .orderBy("startTime", Query.Direction.ASCENDING)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        checkAndDismissLoader();
+                        return;
+                    }
                     todayScheduleList.clear();
                     for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
                         todayScheduleList.add(doc.toObject(BookingModel.class));
@@ -248,17 +289,25 @@ public class HelperHomeFragment extends Fragment {
                         binding.todayScheduleRecyclerView.setVisibility(View.VISIBLE);
                         binding.noScheduleText.setVisibility(View.GONE);
                     }
-                });
+                    checkAndDismissLoader();
+                })
+                .addOnFailureListener(e -> checkAndDismissLoader());
     }
 
     private void fetchAvailableRequests() {
-        if (mAuth.getCurrentUser() == null) return;
+        if (mAuth.getCurrentUser() == null) {
+            checkAndDismissLoader();
+            return;
+        }
         String helperId = mAuth.getCurrentUser().getUid();
 
         db.collection("helpers").document(helperId).get()
                 .addOnSuccessListener(helperDoc -> {
                     HelperModel helper = helperDoc.toObject(HelperModel.class);
-                    if (helper == null) return;
+                    if (helper == null) {
+                        checkAndDismissLoader();
+                        return;
+                    }
 
                     db.collection("bookings")
                             .whereEqualTo("status", BookingStatus.PENDING.getValue())
@@ -280,9 +329,12 @@ public class HelperHomeFragment extends Fragment {
                                     allPending.removeIf(bookingModel -> bookingModel.getHelperId() != null &&
                                             !bookingModel.getHelperId().equals(helperId));
                                     filterBookings(helper, allPending);
+                                } else {
+                                    checkAndDismissLoader();
                                 }
                             });
-                });
+                })
+                .addOnFailureListener(e -> checkAndDismissLoader());
     }
 
     private void filterBookings(HelperModel helper, List<BookingModel> pendingBookings) {
@@ -355,6 +407,7 @@ public class HelperHomeFragment extends Fragment {
                 binding.noPendingText.setVisibility(View.GONE);
             }
         }
+        checkAndDismissLoader();
     }
 
     @Override

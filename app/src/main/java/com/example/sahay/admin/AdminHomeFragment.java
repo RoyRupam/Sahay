@@ -20,6 +20,7 @@ import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.ServiceModel;
 import com.example.sahay.profile_settings.ManageServicesActivity;
 import com.example.sahay.utils.BookingStatus;
+import com.example.sahay.utils.LoadingDialog;
 import com.example.sahay.utils.UserStatus;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -43,12 +44,15 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
     
     private QueueAdapter queueAdapter;
     private List<HelperModel> pendingHelpersList;
+    private LoadingDialog loader;
+    private int tasksToComplete = 4;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentAdminHomeBinding.inflate(inflater, container, false);
         db = FirebaseFirestore.getInstance();
+        loader = new LoadingDialog(requireContext());
         
         servicesList = new ArrayList<>();
         serviceAdapter = new ServiceAdapter(servicesList, false, service -> {
@@ -73,10 +77,18 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        loader.show();
         fetchBookingStats();
         fetchUserDistribution();
         fetchPendingHelpers();
         fetchServicesFromFirestore();
+    }
+
+    private void checkAndDismissLoader() {
+        tasksToComplete--;
+        if (tasksToComplete <= 0 && loader != null) {
+            loader.dismiss();
+        }
     }
 
     private void fetchBookingStats() {
@@ -99,7 +111,10 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
                 .whereGreaterThanOrEqualTo("createdAt", new Timestamp(startOfToday))
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        checkAndDismissLoader();
+                        return;
+                    }
                     double totalRevenue = 0;
                     for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
                         BookingModel booking = doc.toObject(BookingModel.class);
@@ -108,7 +123,9 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
                     NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
                     String formattedRevenue = formatter.format(totalRevenue).replace(".00", "");
                     binding.todayRevenueText.setText(formattedRevenue);
-                });
+                    checkAndDismissLoader();
+                })
+                .addOnFailureListener(e -> checkAndDismissLoader());
     }
 
     private void fetchUserDistribution() {
@@ -116,7 +133,10 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
             int customerCount = customerSnapshots.size();
             
             db.collection("helpers").get().addOnSuccessListener(helperSnapshots -> {
-                if (binding == null) return;
+                if (binding == null) {
+                    checkAndDismissLoader();
+                    return;
+                }
                 int helperCount = helperSnapshots.size();
                 int totalUsers = customerCount + helperCount;
 
@@ -137,8 +157,11 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
                     binding.maidsValue.setText("0 (0%)");
                     binding.maidsProgress.setProgress(0);
                 }
-            });
-        });
+                checkAndDismissLoader();
+            })
+            .addOnFailureListener(e -> checkAndDismissLoader());
+        })
+        .addOnFailureListener(e -> checkAndDismissLoader());
     }
 
     private void fetchPendingHelpers() {
@@ -147,7 +170,10 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .get()
                 .addOnCompleteListener(task -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        checkAndDismissLoader();
+                        return;
+                    }
                     if (task.isSuccessful()) {
                         pendingHelpersList.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
@@ -166,6 +192,7 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
                     } else {
                         Toast.makeText(getContext(), "Error getting helpers: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                     }
+                    checkAndDismissLoader();
                 });
     }
 
@@ -173,7 +200,10 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
         db.collection("services")
                 .get()
                 .addOnCompleteListener(task -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        checkAndDismissLoader();
+                        return;
+                    }
                     if (task.isSuccessful()) {
                         servicesList.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
@@ -185,6 +215,7 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
                     } else {
                         Toast.makeText(getContext(), "Error getting services: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                     }
+                    checkAndDismissLoader();
                 });
     }
 
@@ -199,14 +230,17 @@ public class AdminHomeFragment extends Fragment implements QueueAdapter.OnQueueA
     }
 
     private void updateHelperStatus(HelperModel helper, String newStatus) {
+        loader.show();
         db.collection("helpers").document(helper.getHelperId())
                 .update("status", newStatus)
                 .addOnSuccessListener(aVoid -> {
+                    loader.dismiss();
                     Toast.makeText(getContext(), "Helper " + newStatus, Toast.LENGTH_SHORT).show();
                     fetchPendingHelpers(); // Refresh the list and its visibility
                     fetchUserDistribution(); // Refresh distribution
                 })
                 .addOnFailureListener(e -> {
+                    loader.dismiss();
                     Toast.makeText(getContext(), "Failed to update status: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }

@@ -23,6 +23,7 @@ import com.example.sahay.profile_settings.BookingHistoryActivity;
 import com.example.sahay.profile_settings.EditJobDetailsActivity;
 import com.example.sahay.profile_settings.EditProfileActivity;
 import com.example.sahay.profile_settings.NotificationActivity;
+import com.example.sahay.utils.LoadingDialog;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -31,6 +32,7 @@ public class HelperProfileFragment extends Fragment {
     private FragmentHelperProfileBinding binding;
     private FirebaseFirestore db;
     private FirebaseAuth mAuth;
+    private LoadingDialog loader;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -39,6 +41,7 @@ public class HelperProfileFragment extends Fragment {
         binding = FragmentHelperProfileBinding.inflate(inflater, container, false);
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
+        loader = new LoadingDialog(requireContext());
         return binding.getRoot();
     }
 
@@ -89,8 +92,10 @@ public class HelperProfileFragment extends Fragment {
     private void fetchHelperProfile() {
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser != null) {
+            loader.show();
             db.collection("helpers").document(currentUser.getUid()).get()
                     .addOnSuccessListener(documentSnapshot -> {
+                        loader.dismiss();
                         if (binding == null) return;
                         if (documentSnapshot.exists()) {
                             HelperModel helper = documentSnapshot.toObject(HelperModel.class);
@@ -103,6 +108,9 @@ public class HelperProfileFragment extends Fragment {
                                         .into(binding.profileImage);
                             }
                         }
+                    })
+                    .addOnFailureListener(e -> {
+                        loader.dismiss();
                     });
         }
     }

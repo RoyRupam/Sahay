@@ -1,6 +1,8 @@
 package com.example.sahay.customer;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -20,6 +22,7 @@ import com.example.sahay.profile_settings.AboutUsActivity;
 import com.example.sahay.profile_settings.BookingHistoryActivity;
 import com.example.sahay.profile_settings.EditProfileActivity;
 import com.example.sahay.profile_settings.NotificationActivity;
+import com.example.sahay.utils.LoadingDialog;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -28,6 +31,7 @@ public class CustomerProfileFragment extends Fragment {
     private FragmentCustomerProfileBinding binding;
     private FirebaseFirestore db;
     private FirebaseAuth mAuth;
+    private LoadingDialog loader;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -36,6 +40,7 @@ public class CustomerProfileFragment extends Fragment {
         binding = FragmentCustomerProfileBinding.inflate(inflater, container, false);
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
+        loader = new LoadingDialog(requireContext());
         return binding.getRoot();
     }
 
@@ -62,6 +67,10 @@ public class CustomerProfileFragment extends Fragment {
         });
 
         binding.logoutContainer.setOnClickListener(v -> {
+            // Clear SharedPreferences
+            SharedPreferences prefs = getActivity().getSharedPreferences("SahayPrefs", Context.MODE_PRIVATE);
+            prefs.edit().clear().apply();
+
             // Sign out from Firebase
             mAuth.signOut();
 
@@ -76,8 +85,10 @@ public class CustomerProfileFragment extends Fragment {
     private void fetchUserProfile() {
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser != null) {
+            loader.show();
             db.collection("customers").document(currentUser.getUid()).get()
                     .addOnSuccessListener(documentSnapshot -> {
+                        loader.dismiss();
                         if (binding == null) return;
                         if (documentSnapshot.exists()) {
                             CustomerModel customer = documentSnapshot.toObject(CustomerModel.class);
@@ -90,6 +101,9 @@ public class CustomerProfileFragment extends Fragment {
                                         .into(binding.profileImage);
                             }
                         }
+                    })
+                    .addOnFailureListener(e -> {
+                        loader.dismiss();
                     });
         }
     }

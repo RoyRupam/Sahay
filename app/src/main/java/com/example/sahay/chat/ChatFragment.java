@@ -1,6 +1,7 @@
 package com.example.sahay.chat;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -25,6 +26,7 @@ import com.example.sahay.databinding.FragmentChatBinding;
 import com.example.sahay.models.BookingModel;
 import com.example.sahay.models.ChatMessage;
 import com.example.sahay.utils.BookingStatus;
+import com.example.sahay.utils.LoadingDialog;
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -47,6 +49,7 @@ public class ChatFragment extends Fragment {
     private ChatAdapter adapter;
     private ListenerRegistration chatListener;
     private String phoneToCall = "";
+    private LoadingDialog loader;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -55,6 +58,7 @@ public class ChatFragment extends Fragment {
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
         currentUserId = mAuth.getUid();
+        loader = new LoadingDialog(requireContext());
         return binding.getRoot();
     }
 
@@ -63,6 +67,7 @@ public class ChatFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         
         setupRecyclerView();
+        loader.show();
         fetchUserRoleAndActiveBooking();
 
         binding.sendButton.setOnClickListener(v -> sendMessage());
@@ -77,15 +82,21 @@ public class ChatFragment extends Fragment {
     }
 
     private void fetchUserRoleAndActiveBooking() {
-        if (currentUserId == null) return;
+        if (currentUserId == null) {
+            loader.dismiss();
+            return;
+        }
 
         db.collection("users").document(currentUserId).get()
                 .addOnSuccessListener(documentSnapshot -> {
                     if (documentSnapshot.exists()) {
                         userRole = documentSnapshot.getString("userType");
                         findActiveBooking();
+                    } else {
+                        loader.dismiss();
                     }
-                });
+                })
+                .addOnFailureListener(e -> loader.dismiss());
     }
 
     private void findActiveBooking() {
@@ -97,7 +108,10 @@ public class ChatFragment extends Fragment {
                 .limit(1)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        loader.dismiss();
+                        return;
+                    }
                     if (!queryDocumentSnapshots.isEmpty()) {
                         binding.activeChatContainer.setVisibility(View.VISIBLE);
                         binding.inactiveChatContainer.setVisibility(View.GONE);
@@ -107,12 +121,16 @@ public class ChatFragment extends Fragment {
                         if (booking != null) {
                             setupChatHeader(booking);
                             listenForMessages();
+                        } else {
+                            loader.dismiss();
                         }
                     } else {
                         binding.activeChatContainer.setVisibility(View.GONE);
                         binding.inactiveChatContainer.setVisibility(View.VISIBLE);
+                        loader.dismiss();
                     }
-                });
+                })
+                .addOnFailureListener(e -> loader.dismiss());
     }
 
     private void setupChatHeader(BookingModel booking) {
@@ -121,7 +139,10 @@ public class ChatFragment extends Fragment {
 
         db.collection(otherUserCollection).document(otherUserId).get()
                 .addOnSuccessListener(doc -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        loader.dismiss();
+                        return;
+                    }
                     if (doc.exists()) {
                         String name = doc.getString("name");
                         String image = doc.getString("profileImage");
@@ -135,7 +156,9 @@ public class ChatFragment extends Fragment {
 
                         binding.callIcon.setOnClickListener(v -> checkPermissionAndCall(phone));
                     }
-                });
+                    loader.dismiss();
+                })
+                .addOnFailureListener(e -> loader.dismiss());
     }
 
     private void listenForMessages() {

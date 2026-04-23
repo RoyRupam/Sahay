@@ -15,6 +15,7 @@ import com.example.sahay.R;
 import com.example.sahay.adapters.FeedbackAdapter;
 import com.example.sahay.databinding.ActivityReviewFeedbackBinding;
 import com.example.sahay.models.FeedbackModel;
+import com.example.sahay.utils.LoadingDialog;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
@@ -28,6 +29,7 @@ public class ReviewFeedbackActivity extends AppCompatActivity {
     private FirebaseFirestore db;
     private List<FeedbackModel> feedbackList;
     private FeedbackAdapter adapter;
+    private LoadingDialog loader;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,6 +40,7 @@ public class ReviewFeedbackActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         
         db = FirebaseFirestore.getInstance();
+        loader = new LoadingDialog(this);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -59,10 +62,12 @@ public class ReviewFeedbackActivity extends AppCompatActivity {
     }
 
     private void fetchAllFeedbacks() {
+        loader.show();
         db.collection("feedbacks")
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
+                    loader.dismiss();
                     feedbackList.clear();
                     if (!queryDocumentSnapshots.isEmpty()) {
                         for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
@@ -78,6 +83,7 @@ public class ReviewFeedbackActivity extends AppCompatActivity {
                     }
                 })
                 .addOnFailureListener(e -> {
+                    loader.dismiss();
                     Toast.makeText(this, "Error fetching feedbacks: " + e.getMessage(),
                             Toast.LENGTH_SHORT).show();
                 });

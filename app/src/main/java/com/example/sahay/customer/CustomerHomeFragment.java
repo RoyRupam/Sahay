@@ -23,6 +23,7 @@ import com.example.sahay.models.ServiceModel;
 import com.example.sahay.models.UserAddress;
 import com.example.sahay.profile_settings.NotificationActivity;
 import com.example.sahay.utils.BookingStatus;
+import com.example.sahay.utils.LoadingDialog;
 import com.example.sahay.utils.UserStatus;
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
@@ -46,12 +47,15 @@ public class CustomerHomeFragment extends Fragment {
     private List<ServiceModel> servicesList;
     private HelperAdapter helperAdapter;
     private List<HelperModel> helpersList;
+    private LoadingDialog loader;
+    private int tasksToComplete = 4;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = FragmentCustomerHomeBinding.inflate(inflater, container, false);
         db = FirebaseFirestore.getInstance();
+        loader = new LoadingDialog(requireContext());
 
         // Services setup
         servicesList = new ArrayList<>();
@@ -69,6 +73,7 @@ public class CustomerHomeFragment extends Fragment {
         binding.helpersRecyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
         binding.helpersRecyclerView.setAdapter(helperAdapter);
 
+        loader.show();
         fetchServicesFromFirestore();
         fetchHelpersFromFirestore();
         fetchUserNameAndLocation();
@@ -114,13 +119,23 @@ public class CustomerHomeFragment extends Fragment {
 
         return binding.getRoot();
     }
+
+    private void checkAndDismissLoader() {
+        tasksToComplete--;
+        if (tasksToComplete <= 0 && loader != null) {
+            loader.dismiss();
+        }
+    }
     
     private void fetchUserNameAndLocation() {
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser != null) {
             db.collection("customers").document(currentUser.getUid()).get()
                     .addOnSuccessListener(documentSnapshot -> {
-                        if (binding == null) return;
+                        if (binding == null) {
+                            checkAndDismissLoader();
+                            return;
+                        }
                         if (documentSnapshot.exists()) {
                             CustomerModel customer = documentSnapshot.toObject(CustomerModel.class);
                             if (customer != null) {
@@ -138,13 +153,20 @@ public class CustomerHomeFragment extends Fragment {
                                 }
                             }
                         }
-                    });
+                        checkAndDismissLoader();
+                    })
+                    .addOnFailureListener(e -> checkAndDismissLoader());
+        } else {
+            checkAndDismissLoader();
         }
     }
 
     private void fetchUpcomingBooking() {
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
-        if (currentUser == null) return;
+        if (currentUser == null) {
+            checkAndDismissLoader();
+            return;
+        }
 
         db.collection("bookings")
                 .whereEqualTo("customerId", currentUser.getUid())
@@ -154,7 +176,10 @@ public class CustomerHomeFragment extends Fragment {
                 .limit(1)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        checkAndDismissLoader();
+                        return;
+                    }
                     if (!queryDocumentSnapshots.isEmpty()) {
                         BookingModel booking = queryDocumentSnapshots.getDocuments().get(0).toObject(BookingModel.class);
                         if (booking != null) {
@@ -183,11 +208,14 @@ public class CustomerHomeFragment extends Fragment {
                         binding.upcomingBookingText.setVisibility(View.GONE);
                         binding.upcomingBookingCard.setVisibility(View.GONE);
                     }
+                    checkAndDismissLoader();
                 })
                 .addOnFailureListener(e -> {
-                    if (binding == null) return;
-                    binding.upcomingBookingText.setVisibility(View.GONE);
-                    binding.upcomingBookingCard.setVisibility(View.GONE);
+                    if (binding != null) {
+                        binding.upcomingBookingText.setVisibility(View.GONE);
+                        binding.upcomingBookingCard.setVisibility(View.GONE);
+                    }
+                    checkAndDismissLoader();
                 });
     }
 
@@ -210,7 +238,10 @@ public class CustomerHomeFragment extends Fragment {
         db.collection("services")
                 .get()
                 .addOnCompleteListener(task -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        checkAndDismissLoader();
+                        return;
+                    }
                     if (task.isSuccessful()) {
                         servicesList.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
@@ -225,6 +256,7 @@ public class CustomerHomeFragment extends Fragment {
                                     task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                         }
                     }
+                    checkAndDismissLoader();
                 });
     }
 
@@ -234,7 +266,10 @@ public class CustomerHomeFragment extends Fragment {
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .get()
                 .addOnCompleteListener(task -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        checkAndDismissLoader();
+                        return;
+                    }
                     if (task.isSuccessful()) {
                         helpersList.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {
@@ -248,6 +283,7 @@ public class CustomerHomeFragment extends Fragment {
                                     task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                         }
                     }
+                    checkAndDismissLoader();
                 });
     }
 

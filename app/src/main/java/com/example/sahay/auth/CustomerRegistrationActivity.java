@@ -18,6 +18,7 @@ import com.example.sahay.customer.CustomerDashboardActivity;
 import com.example.sahay.databinding.ActivityCustomerRegistrationBinding;
 import com.example.sahay.models.CustomerModel;
 import com.example.sahay.models.UserAddress;
+import com.example.sahay.utils.LoadingDialog;
 import com.example.sahay.utils.LocationHelper;
 import com.example.sahay.utils.RegistrationValidation;
 import com.example.sahay.utils.UserStatus;
@@ -34,6 +35,7 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
     private LocationHelper locationHelper;
     private double latitude;
     private double longitude;
+    private LoadingDialog loader;
 
     ActivityCustomerRegistrationBinding binding;
 
@@ -45,6 +47,8 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
         binding = ActivityCustomerRegistrationBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        loader = new LoadingDialog(this);
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -53,7 +57,7 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
 
         binding.loginLink.setOnClickListener(view -> {
             startActivity(new Intent(CustomerRegistrationActivity.this, LoginActivity.class));
-            finish();
+            finishAffinity();
         });
 
         locationHelper = new LocationHelper(this);
@@ -96,7 +100,7 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
             binding.passwordInput.setSelection(binding.passwordInput.getText().length());
         });
 
-        binding.confirmPasswordInput.setOnClickListener(v -> {
+        binding.confirmPasswordVisibility.setOnClickListener(v -> {
             if (binding.confirmPasswordInput.getInputType() == (InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD)) {
                 binding.confirmPasswordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
                 binding.confirmPasswordVisibility.setImageResource(R.drawable.ic_lock_open);
@@ -152,6 +156,12 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
                 return;
             }
 
+            if(!binding.termsCheckbox.isChecked()) {
+                Toast.makeText(this, "Please accept terms and conditions", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            loader.show();
             FirebaseAuth mAuth = FirebaseAuth.getInstance();
 
             mAuth.createUserWithEmailAndPassword(email, password)
@@ -164,6 +174,7 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
                             saveCustomer(uid,name,phone,email);
 
                         } else {
+                            loader.dismiss();
                             Toast.makeText(this,
                                     task.getException().getMessage(),
                                     Toast.LENGTH_SHORT).show();
@@ -202,6 +213,7 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure(String message) {
+                        loader.dismiss();
                         Toast.makeText(CustomerRegistrationActivity.this, message, Toast.LENGTH_SHORT).show();
                     }
                 });
@@ -239,12 +251,14 @@ public class CustomerRegistrationActivity extends AppCompatActivity {
                 .document(uid)
                 .set(customer)
                 .addOnSuccessListener(unused -> {
+                    loader.dismiss();
                     startActivity(new Intent(
                             CustomerRegistrationActivity.this,
                             CustomerDashboardActivity.class));
                     finishAffinity();
                 })
                 .addOnFailureListener(e -> {
+                    loader.dismiss();
                     FirebaseAuth.getInstance()
                             .getCurrentUser()
                             .delete();

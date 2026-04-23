@@ -21,6 +21,7 @@ import com.example.sahay.databinding.ActivityHelperRegistrationBinding;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.JobDetails;
 import com.example.sahay.models.UserAddress;
+import com.example.sahay.utils.LoadingDialog;
 import com.example.sahay.utils.LocationHelper;
 import com.example.sahay.utils.UserStatus;
 import com.google.firebase.Timestamp;
@@ -40,6 +41,7 @@ public class HelperRegistrationActivity extends AppCompatActivity {
     private FirebaseAuth mAuth;
     private String userPassword;
     private HelperRegistration1Fragment step1Fragment;
+    private LoadingDialog loader;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +53,7 @@ public class HelperRegistrationActivity extends AppCompatActivity {
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
         helperModel = new HelperModel();
+        loader = new LoadingDialog(this);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -126,6 +129,7 @@ public class HelperRegistrationActivity extends AppCompatActivity {
     }
 
     private void startRegistrationFlow() {
+        loader.show();
         binding.submissionButton.setEnabled(false);
         binding.submissionButton.setText("Resolving Location...");
 
@@ -140,6 +144,7 @@ public class HelperRegistrationActivity extends AppCompatActivity {
 
                 @Override
                 public void onFailure(String message) {
+                    loader.dismiss();
                     binding.submissionButton.setEnabled(true);
                     binding.submissionButton.setText("Join Sahay");
                     Toast.makeText(HelperRegistrationActivity.this, "Location error: " + message, Toast.LENGTH_SHORT).show();
@@ -171,16 +176,19 @@ public class HelperRegistrationActivity extends AppCompatActivity {
                     db.collection("helpers").document(uid)
                             .set(helperModel)
                             .addOnSuccessListener(aVoid -> {
+                                loader.dismiss();
                                 updateUiForStep(3);
                                 userPassword = null;
                             })
                             .addOnFailureListener(e -> {
+                                loader.dismiss();
                                 binding.submissionButton.setEnabled(true);
                                 binding.submissionButton.setText("Join Sahay");
                                 Toast.makeText(this, "Firestore Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
                             });
                 })
                 .addOnFailureListener(e -> {
+                    loader.dismiss();
                     binding.submissionButton.setEnabled(true);
                     binding.submissionButton.setText("Join Sahay");
                     Toast.makeText(this, "Auth Error: " + e.getMessage(), Toast.LENGTH_LONG).show();

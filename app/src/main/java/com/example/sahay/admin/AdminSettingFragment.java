@@ -20,6 +20,7 @@ import com.example.sahay.profile_settings.ManageServicesActivity;
 import com.example.sahay.profile_settings.NotificationActivity;
 import com.example.sahay.profile_settings.ReviewFeedbackActivity;
 import com.example.sahay.utils.BookingStatus;
+import com.example.sahay.utils.LoadingDialog;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
@@ -29,12 +30,15 @@ import java.util.Locale;
 public class AdminSettingFragment extends Fragment {
     FragmentAdminSettingBinding binding;
     FirebaseFirestore db;
+    private LoadingDialog loader;
+    private int tasksToComplete = 3;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentAdminSettingBinding.inflate(inflater, container, false);
         db = FirebaseFirestore.getInstance();
+        loader = new LoadingDialog(requireContext());
 
         binding.manageServiceLayout.setOnClickListener(v -> {
             startActivity(new Intent(requireContext(), ManageServicesActivity.class));
@@ -66,26 +70,48 @@ public class AdminSettingFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        loader.show();
         fetchStats();
+    }
+
+    private void checkAndDismissLoader() {
+        tasksToComplete--;
+        if (tasksToComplete <= 0 && loader != null) {
+            loader.dismiss();
+        }
     }
 
     private void fetchStats() {
         // 1. Fetch Total Users
         db.collection("customers").get()
                 .addOnSuccessListener(queryDocumentSnapshots1 -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        checkAndDismissLoader();
+                        return;
+                    }
                     db.collection("helpers").get()
                             .addOnSuccessListener(queryDocumentSnapshots2 -> {
-                                binding.totalUsersValue.setText(String.valueOf(queryDocumentSnapshots1.size() +
-                                        queryDocumentSnapshots2.size()));
-                            });
-        });
+                                if (binding != null) {
+                                    binding.totalUsersValue.setText(String.valueOf(queryDocumentSnapshots1.size() +
+                                            queryDocumentSnapshots2.size()));
+                                }
+                                checkAndDismissLoader();
+                            })
+                            .addOnFailureListener(e -> checkAndDismissLoader());
+                })
+                .addOnFailureListener(e -> {
+                    checkAndDismissLoader();
+                });
+
         // 2. Fetch Completed Bookings and Total Earnings
         db.collection("bookings")
                 .whereEqualTo("status", BookingStatus.COMPLETED.getValue())
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        checkAndDismissLoader();
+                        return;
+                    }
                     
                     int completedCount = queryDocumentSnapshots.size();
                     double totalEarnings = 0;
@@ -96,15 +122,21 @@ public class AdminSettingFragment extends Fragment {
                     binding.completedBookingsValue.setText(String.valueOf(completedCount));
                     binding.totalEarningsValue.setText(String.format(Locale.getDefault(),
                             "₹%.0f", totalEarnings));
-                });
+                    checkAndDismissLoader();
+                })
+                .addOnFailureListener(e -> checkAndDismissLoader());
 
         // 3. Fetch Average Rating from feedbacks
         db.collection("feedbacks").get().addOnSuccessListener(
                 queryDocumentSnapshots -> {
-            if (binding == null) return;
+            if (binding == null) {
+                checkAndDismissLoader();
+                return;
+            }
             
             if (queryDocumentSnapshots.isEmpty()) {
                 binding.averageRatingValue.setText("0.0");
+                checkAndDismissLoader();
                 return;
             }
             double sumRatings = 0;
@@ -115,7 +147,9 @@ public class AdminSettingFragment extends Fragment {
             }
             double average = sumRatings / count;
             binding.averageRatingValue.setText(String.format(Locale.getDefault(), "%.1f", average));
-        });
+            checkAndDismissLoader();
+        })
+        .addOnFailureListener(e -> checkAndDismissLoader());
     }
 
     @Override

@@ -14,6 +14,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.sahay.R;
 import com.example.sahay.databinding.ActivityOtpverificationBinding;
 import com.example.sahay.utils.BookingStatus;
+import com.example.sahay.utils.LoadingDialog;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -28,6 +29,7 @@ public class OTPVerificationActivity extends AppCompatActivity {
     private Long enteredOtp;
     private int attemptCount = 0;
     private static final int MAX_ATTEMPTS = 3;
+    private LoadingDialog loader;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,6 +38,9 @@ public class OTPVerificationActivity extends AppCompatActivity {
 
         binding = ActivityOtpverificationBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        
+        loader = new LoadingDialog(this);
+        
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -82,6 +87,7 @@ public class OTPVerificationActivity extends AppCompatActivity {
     }
 
     private void generateAndSendOtp(String bookingId, String customerPhone) {
+        loader.show();
         int otp = 1000 + new Random().nextInt(9000);
 
         Map<String, Object> otpData = new HashMap<>();
@@ -91,14 +97,21 @@ public class OTPVerificationActivity extends AppCompatActivity {
 
         db.collection("otpVerification")
                 .document(bookingId)
-                .set(otpData);
-
-        db.collection("bookings")
-                .document(bookingId)
-                .update("status", BookingStatus.COMPLETION_REQUESTED.getValue());
+                .set(otpData)
+                .addOnSuccessListener(aVoid -> {
+                    db.collection("bookings")
+                            .document(bookingId)
+                            .update("status", BookingStatus.COMPLETION_REQUESTED.getValue())
+                            .addOnCompleteListener(task -> loader.dismiss());
+                })
+                .addOnFailureListener(e -> {
+                    loader.dismiss();
+                    Toast.makeText(this, "Failed to generate OTP", Toast.LENGTH_SHORT).show();
+                });
     }
 
     private void verifyAndProceed(String bookingId, Long enteredOtp) {
+        loader.show();
         db.collection("otpVerification")
                 .document(bookingId)
                 .get()
@@ -114,6 +127,7 @@ public class OTPVerificationActivity extends AppCompatActivity {
                                         .update("jobDetails.jobsCompleted", FieldValue.increment(1));
                             }
                         });
+                        
                         db.collection("bookings")
                                 .document(bookingId)
                                 .update("status", BookingStatus.COMPLETED.getValue());
@@ -122,12 +136,15 @@ public class OTPVerificationActivity extends AppCompatActivity {
                                 .document(bookingId)
                                 .update("verified", true)
                                 .addOnSuccessListener(aVoid -> {
+                                    loader.dismiss();
                                     Toast.makeText(this, "Booking Completed Successfully",
                                             Toast.LENGTH_SHORT).show();
                                     startActivity(new Intent(this, BookingCompletedActivity.class));
                                     finish();
-                                });
+                                })
+                                .addOnFailureListener(e -> loader.dismiss());
                     } else {
+                        loader.dismiss();
                         attemptCount++;
                         if (attemptCount >= MAX_ATTEMPTS) {
                             Toast.makeText(this, "Maximum attempts reached. Booking reset to active.",
@@ -138,13 +155,22 @@ public class OTPVerificationActivity extends AppCompatActivity {
                                     Toast.LENGTH_SHORT).show();
                         }
                     }
-                });
+                })
+                .addOnFailureListener(e -> loader.dismiss());
     }
 
     public void setStatusToActive(String bookingId) {
+        loader.show();
         db.collection("bookings")
                 .document(bookingId)
                 .update("status", BookingStatus.ACTIVE.getValue())
-                .addOnSuccessListener(aVoid -> finish());
+                .addOnSuccessListener(aVoid -> {
+                    loader.dismiss();
+                    finish();
+                })
+                .addOnFailureListener(e -> {
+                    loader.dismiss();
+                    finish();
+                });
     }
 }

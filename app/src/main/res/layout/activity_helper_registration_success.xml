@@ -91,18 +91,6 @@
         app:iconGravity="textEnd"
         app:iconPadding="12dp"
         app:iconTint="@android:color/white"
-        app:layout_constraintBottom_toTopOf="@+id/contact_support_text"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <TextView
-        android:id="@+id/contact_support_text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="32dp"
-        android:text="Contact Support"
-        android:textColor="#007AFF"
-        android:textSize="16sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

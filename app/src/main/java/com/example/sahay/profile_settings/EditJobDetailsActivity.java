@@ -19,6 +19,7 @@ import com.example.sahay.databinding.ActivityEditJobDetailsBinding;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.JobDetails;
 import com.example.sahay.models.ServiceModel;
+import com.example.sahay.utils.LoadingDialog;
 import com.example.sahay.utils.RegistrationValidation;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -35,6 +36,7 @@ public class EditJobDetailsActivity extends AppCompatActivity {
     private final List<ServiceModel> selectedSkillsList = new ArrayList<>();
     private ServiceAdapter skillsAdapter;
     private JobDetails currentJobDetails;
+    private LoadingDialog loader;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +47,7 @@ public class EditJobDetailsActivity extends AppCompatActivity {
 
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
+        loader = new LoadingDialog(this);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -88,14 +91,22 @@ public class EditJobDetailsActivity extends AppCompatActivity {
         String uid = mAuth.getUid();
         if (uid == null) return;
 
+        loader.show();
         db.collection("helpers").document(uid).get()
                 .addOnSuccessListener(documentSnapshot -> {
+                    if (binding == null) {
+                        loader.dismiss();
+                        return;
+                    }
                     HelperModel helper = documentSnapshot.toObject(HelperModel.class);
                     if (helper != null && helper.getJobDetails() != null) {
                         currentJobDetails = helper.getJobDetails();
                         populateUi(currentJobDetails);
+                    } else {
+                        loader.dismiss();
                     }
-                });
+                })
+                .addOnFailureListener(e -> loader.dismiss());
     }
 
     private void populateUi(JobDetails details) {
@@ -105,6 +116,8 @@ public class EditJobDetailsActivity extends AppCompatActivity {
         List<String> workTypes = details.getWorkType();
         if (workTypes != null && !workTypes.isEmpty()) {
             fetchServiceModels(workTypes);
+        } else {
+            loader.dismiss();
         }
     }
 
@@ -113,6 +126,10 @@ public class EditJobDetailsActivity extends AppCompatActivity {
                 .whereIn("name", workTypes)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (binding == null) {
+                        loader.dismiss();
+                        return;
+                    }
                     selectedSkillsList.clear();
                     for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
                         selectedSkillsList.add(doc.toObject(ServiceModel.class));
@@ -122,8 +139,11 @@ public class EditJobDetailsActivity extends AppCompatActivity {
                         binding.skillsRecyclerView.setVisibility(View.VISIBLE);
                         skillsAdapter.notifyDataSetChanged();
                     }
-                });
+                    loader.dismiss();
+                })
+                .addOnFailureListener(e -> loader.dismiss());
     }
+
     private void showAddSkillBottomSheet() {
         AddSkillBottomSheet bottomSheet = new AddSkillBottomSheet();
         bottomSheet.setAlreadySelectedSkills(selectedSkillsList);
@@ -161,6 +181,7 @@ public class EditJobDetailsActivity extends AppCompatActivity {
     }
 
     private void saveJobDetails() {
+        loader.show();
         binding.saveButton.setEnabled(false);
         binding.saveButton.setText("Saving...");
 
@@ -176,11 +197,13 @@ public class EditJobDetailsActivity extends AppCompatActivity {
         db.collection("helpers").document(mAuth.getUid())
                 .update("jobDetails", currentJobDetails)
                 .addOnSuccessListener(aVoid -> {
+                    loader.dismiss();
                     Toast.makeText(this, "Job details updated successfully",
                             Toast.LENGTH_SHORT).show();
                     finish();
                 })
                 .addOnFailureListener(e -> {
+                    loader.dismiss();
                     binding.saveButton.setEnabled(true);
                     binding.saveButton.setText("Save Changes");
                     Toast.makeText(this, "Failed to update: " + e.getMessage(),

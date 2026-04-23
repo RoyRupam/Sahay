@@ -7,6 +7,7 @@ import android.text.InputType;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -17,6 +18,7 @@ import com.example.sahay.admin.AdminDashboardActivity;
 import com.example.sahay.customer.CustomerDashboardActivity;
 import com.example.sahay.databinding.ActivityLoginBinding;
 import com.example.sahay.helper.HelperDashboardActivity;
+import com.example.sahay.utils.LoadingDialog;
 import com.example.sahay.utils.RegistrationValidation;
 import com.example.sahay.utils.UserStatus;
 import com.google.firebase.auth.FirebaseAuth;
@@ -26,6 +28,7 @@ public class LoginActivity extends AppCompatActivity {
     ActivityLoginBinding binding;
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
+    private LoadingDialog loader;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,6 +40,7 @@ public class LoginActivity extends AppCompatActivity {
         
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
+        loader = new LoadingDialog(this);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -64,8 +68,10 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
+            loader.show();
             mAuth.sendPasswordResetEmail(email)
                     .addOnCompleteListener(task -> {
+                        loader.dismiss();
                         if (task.isSuccessful()) {
                             Toast.makeText(this, "Reset link sent to email", Toast.LENGTH_LONG).show();
                         } else {
@@ -101,12 +107,14 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void performLogin(String email, String password) {
+        loader.show();
         mAuth.signInWithEmailAndPassword(email, password)
                 .addOnSuccessListener(authResult -> {
                     String uid = authResult.getUser().getUid();
                     checkUserTypeAndStatus(uid);
                 })
                 .addOnFailureListener(e -> {
+                    loader.dismiss();
                     binding.passwordInput.setError("Login failed: " + e.getMessage());
                 });
     }
@@ -117,6 +125,7 @@ public class LoginActivity extends AppCompatActivity {
                 .get()
                 .addOnSuccessListener(doc -> {
                     if (!doc.exists()) {
+                        loader.dismiss();
                         mAuth.signOut();
                         return;
                     }
@@ -125,8 +134,13 @@ public class LoginActivity extends AppCompatActivity {
                     if ("helper".equals(userType)) {
                         checkHelperApproval(uid);
                     } else {
+                        loader.dismiss();
                         navigateToDashboard(userType);
                     }
+                })
+                .addOnFailureListener(e -> {
+                    loader.dismiss();
+                    Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
 
@@ -135,6 +149,7 @@ public class LoginActivity extends AppCompatActivity {
                 .document(uid)
                 .get()
                 .addOnSuccessListener(helperDoc -> {
+                    loader.dismiss();
                     if (helperDoc.exists()) {
                         String status = helperDoc.getString("status");
                         if (UserStatus.APPROVED.getValue().equalsIgnoreCase(status)) {
@@ -149,6 +164,7 @@ public class LoginActivity extends AppCompatActivity {
                     }
                 })
                 .addOnFailureListener(e -> {
+                    loader.dismiss();
                     mAuth.signOut();
                     Toast.makeText(this, "Error checking status", Toast.LENGTH_SHORT).show();
                 });

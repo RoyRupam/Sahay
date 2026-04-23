@@ -3,6 +3,7 @@ package com.example.sahay.profile_settings;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -19,6 +20,7 @@ import com.example.sahay.R;
 import com.example.sahay.databinding.ActivityEditProfileBinding;
 import com.example.sahay.models.CloudinaryResponse;
 import com.example.sahay.models.UserAddress;
+import com.example.sahay.utils.LoadingDialog;
 import com.example.sahay.utils.LocationHelper;
 import com.example.sahay.utils.RetrofitClient;
 import com.google.firebase.auth.FirebaseAuth;
@@ -49,6 +51,7 @@ public class EditProfileActivity extends AppCompatActivity {
     private LocationHelper locationHelper;
     private double latitude;
     private double longitude;
+    private LoadingDialog loader;
 
     private final ActivityResultLauncher<String> mGetContent = registerForActivityResult(
             new ActivityResultContracts.GetContent(),
@@ -70,6 +73,7 @@ public class EditProfileActivity extends AppCompatActivity {
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
         locationHelper = new LocationHelper(this);
+        loader = new LoadingDialog(this);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -121,19 +125,24 @@ public class EditProfileActivity extends AppCompatActivity {
             return;
         }
 
+        loader.show();
         db.collection("users").document(uid).get()
                 .addOnSuccessListener(documentSnapshot -> {
                     if (documentSnapshot.exists()) {
                         userType = documentSnapshot.getString("userType");
                         fetchProfileDetails(uid);
+                    } else {
+                        loader.dismiss();
                     }
-                });
+                })
+                .addOnFailureListener(e -> loader.dismiss());
     }
 
     private void fetchProfileDetails(String uid) {
         String collection = "customer".equals(userType) ? "customers" : "helpers";
         db.collection(collection).document(uid).get()
                 .addOnSuccessListener(doc -> {
+                    loader.dismiss();
                     if (doc.exists()) {
                         binding.fullNameInput.setText(doc.getString("name"));
                         binding.phoneNumberInput.setText(doc.getString("phone"));
@@ -156,7 +165,8 @@ public class EditProfileActivity extends AppCompatActivity {
                                 .placeholder(R.drawable.profile_placeholder)
                                 .into(binding.profileImage);
                     }
-                });
+                })
+                .addOnFailureListener(e -> loader.dismiss());
     }
 
     private boolean validateInputs() {
@@ -172,6 +182,7 @@ public class EditProfileActivity extends AppCompatActivity {
     }
 
     private void uploadImageToCloudinary() {
+        loader.show();
         binding.saveButton.setEnabled(false);
         binding.saveButton.setText("Uploading Image...");
 
@@ -218,11 +229,13 @@ public class EditProfileActivity extends AppCompatActivity {
     }
 
     private void resetSaveButton() {
+        loader.dismiss();
         binding.saveButton.setEnabled(true);
         binding.saveButton.setText("Save Changes");
     }
 
     private void saveChanges(String imageUrl) {
+        loader.show();
         binding.saveButton.setEnabled(false);
         binding.saveButton.setText("Saving...");
 
@@ -249,6 +262,7 @@ public class EditProfileActivity extends AppCompatActivity {
                 db.collection(collection).document(mAuth.getUid())
                         .update(updates)
                         .addOnSuccessListener(aVoid -> {
+                            loader.dismiss();
                             Toast.makeText(EditProfileActivity.this, "Profile updated", Toast.LENGTH_SHORT).show();
                             finish();
                         })

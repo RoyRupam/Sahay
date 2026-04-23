@@ -18,6 +18,7 @@ import com.example.sahay.R;
 import com.example.sahay.adapters.ChooseServiceAdapter;
 import com.example.sahay.databinding.ActivityChooseServiceBinding;
 import com.example.sahay.models.ServiceModel;
+import com.example.sahay.utils.LoadingDialog;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
@@ -30,6 +31,7 @@ public class ChooseServiceActivity extends AppCompatActivity {
     private ChooseServiceAdapter chooseServiceAdapter;
     private List<ServiceModel> servicesList;
     private String serviceId = null;
+    private LoadingDialog loader;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,6 +40,8 @@ public class ChooseServiceActivity extends AppCompatActivity {
 
         binding = ActivityChooseServiceBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        
+        loader = new LoadingDialog(this);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -115,9 +119,11 @@ public class ChooseServiceActivity extends AppCompatActivity {
     }
 
     private void fetchServicesFromFirestore() {
+        loader.show();
         db.collection("services")
                 .get()
                 .addOnCompleteListener(task -> {
+                    loader.dismiss();
                     if (task.isSuccessful()) {
                         servicesList.clear();
                         for (QueryDocumentSnapshot document : task.getResult()) {

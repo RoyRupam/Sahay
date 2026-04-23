@@ -24,6 +24,7 @@ import com.example.sahay.customer.CustomerProfileActivity;
 import com.example.sahay.databinding.FragmentAdminUserBinding;
 import com.example.sahay.helper.HelperProfileActivity;
 import com.example.sahay.models.User;
+import com.example.sahay.utils.LoadingDialog;
 import com.example.sahay.utils.UserStatus;
 import com.google.android.material.chip.Chip;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -43,12 +44,14 @@ public class AdminUserFragment extends Fragment implements UserAdapter.OnUserCli
     private String currentTab = "CUSTOMER";
     private String currentStatusFilter = null;
     private String currentSearchQuery = "";
+    private LoadingDialog loader;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentAdminUserBinding.inflate(inflater, container, false);
         db = FirebaseFirestore.getInstance();
+        loader = new LoadingDialog(requireContext());
 
         binding.tabCustomer.setSelected(true);
 
@@ -102,11 +105,13 @@ public class AdminUserFragment extends Fragment implements UserAdapter.OnUserCli
     }
 
     private void fetchUsers() {
+        loader.show();
         String collection = currentTab.equals("CUSTOMER") ? "customers" : "helpers";
         db.collection(collection)
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .get()
                 .addOnCompleteListener(task -> {
+                    if (loader != null) loader.dismiss();
                     if (binding == null) return;
                     if (task.isSuccessful()) {
                         userList.clear();

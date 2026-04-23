@@ -8,4 +8,5 @@
     <color name="green">#047857</color>
     <color name="light_red">#FEF2F2</color>
     <color name="red">#DC2626</color>
+    <color name="dull">#80000000</color>
 </resources>

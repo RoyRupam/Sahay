@@ -7,7 +7,6 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -18,6 +17,7 @@ import com.example.sahay.customer.ScheduleBookingActivity;
 import com.example.sahay.databinding.ActivityHelperProfileBinding;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.JobDetails;
+import com.example.sahay.utils.LoadingDialog;
 import com.example.sahay.utils.UserStatus;
 import com.google.android.material.chip.Chip;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -30,6 +30,7 @@ public class HelperProfileActivity extends AppCompatActivity {
     ActivityHelperProfileBinding binding;
     FirebaseFirestore db;
     HelperModel helper;
+    private LoadingDialog loader;
     private boolean isDescriptionExpanded = false;
 
     @Override
@@ -41,6 +42,7 @@ public class HelperProfileActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         
         db = FirebaseFirestore.getInstance();
+        loader = new LoadingDialog(this);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -106,8 +108,10 @@ public class HelperProfileActivity extends AppCompatActivity {
     }
 
     private void fetchHelperDetails(String helperId) {
+        loader.show();
         db.collection("helpers").document(helperId).get()
                 .addOnSuccessListener(documentSnapshot -> {
+                    loader.dismiss();
                     if (documentSnapshot.exists()) {
                         helper = documentSnapshot.toObject(HelperModel.class);
                         if (helper != null) {
@@ -119,6 +123,7 @@ public class HelperProfileActivity extends AppCompatActivity {
                     }
                 })
                 .addOnFailureListener(e -> {
+                    loader.dismiss();
                     Toast.makeText(this, "Error fetching details: " + e.getMessage(),
                             Toast.LENGTH_SHORT).show();
                 });
@@ -200,15 +205,18 @@ public class HelperProfileActivity extends AppCompatActivity {
     }
 
     private void updateHelperStatus(HelperModel helper, String newStatus) {
+        loader.show();
         db.collection("helpers").document(helper.getHelperId())
                 .update("status", newStatus)
                 .addOnSuccessListener(aVoid -> {
+                    loader.dismiss();
                     Toast.makeText(getApplicationContext(), "Helper " + newStatus, Toast.LENGTH_SHORT).show();
                     // Update local object and UI
                     helper.setStatus(newStatus);
                     populateUi(helper);
                 })
                 .addOnFailureListener(e -> {
+                    loader.dismiss();
                     Toast.makeText(getApplicationContext(), "Failed to update status: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
@@ -222,9 +230,12 @@ public class HelperProfileActivity extends AppCompatActivity {
         if (helper == null) return;
         Chip selectedChip = findViewById(checkedChipId);
         String serviceName = selectedChip.getText().toString();
+        
+        loader.show();
         // Fetch service price from Firestore before navigating
         db.collection("services").whereEqualTo("name", serviceName).limit(1).get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
+                    loader.dismiss();
                     if (!queryDocumentSnapshots.isEmpty()) {
                         String serviceId = queryDocumentSnapshots.getDocuments().get(0).getId();
                         Long priceLong = queryDocumentSnapshots.getDocuments().get(0).getLong("price");
@@ -241,6 +252,7 @@ public class HelperProfileActivity extends AppCompatActivity {
                     }
                 })
                 .addOnFailureListener(e -> {
+                    loader.dismiss();
                     Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }

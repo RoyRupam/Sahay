@@ -34,6 +34,7 @@ import com.example.sahay.models.JobDetails;
 import com.example.sahay.models.ServiceModel;
 import com.example.sahay.models.UserAddress;
 import com.example.sahay.utils.BookingStatus;
+import com.example.sahay.utils.LoadingDialog;
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -51,6 +52,7 @@ public class BookingDetailActivity extends AppCompatActivity {
     private String bookingId;
     private String userRole = "";
     private BookingModel currentBooking;
+    private LoadingDialog loader;
     
     private String customerPhone = "";
     private String helperPhone = "";
@@ -66,6 +68,7 @@ public class BookingDetailActivity extends AppCompatActivity {
         
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
+        loader = new LoadingDialog(this);
         bookingId = getIntent().getStringExtra("bookingId");
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -88,13 +91,17 @@ public class BookingDetailActivity extends AppCompatActivity {
         String uid = mAuth.getUid();
         if (uid == null) return;
 
+        loader.show();
         db.collection("users").document(uid).get()
                 .addOnSuccessListener(documentSnapshot -> {
                     if (documentSnapshot.exists()) {
                         userRole = documentSnapshot.getString("userType");
                         fetchBookingDetails();
+                    } else {
+                        loader.dismiss();
                     }
-                });
+                })
+                .addOnFailureListener(e -> loader.dismiss());
     }
 
     private void fetchBookingDetails() {
@@ -110,9 +117,13 @@ public class BookingDetailActivity extends AppCompatActivity {
                             fetchHelperDetails(currentBooking.getHelperId());
                         } else {
                             binding.helperCard.setVisibility(View.GONE);
+                            loader.dismiss();
                         }
+                    } else {
+                        loader.dismiss();
                     }
-                });
+                })
+                .addOnFailureListener(e -> loader.dismiss());
     }
 
     private void displayBookingData() {
@@ -203,6 +214,7 @@ public class BookingDetailActivity extends AppCompatActivity {
             return;
         }
 
+        loader.show();
         String feedbackId = db.collection("feedbacks").document().getId();
         FeedbackModel feedback = new FeedbackModel(
                 feedbackId,
@@ -219,14 +231,20 @@ public class BookingDetailActivity extends AppCompatActivity {
                             .update("ratingGiven", true)
                             .addOnSuccessListener(aVoid2 -> {
                                 updateHelperJobStats(currentBooking.getHelperId(), rating);
-                            });
+                            })
+                            .addOnFailureListener(e -> loader.dismiss());
                 })
-                .addOnFailureListener(e -> Toast.makeText(this, "Error: " + e.getMessage(),
-                        Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> {
+                    loader.dismiss();
+                    Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
     }
 
     private void updateHelperJobStats(String helperId, float newRating) {
-        if (helperId == null || helperId.isEmpty()) return;
+        if (helperId == null || helperId.isEmpty()) {
+            loader.dismiss();
+            return;
+        }
 
         db.collection("helpers").document(helperId).get()
                 .addOnSuccessListener(documentSnapshot -> {
@@ -237,13 +255,18 @@ public class BookingDetailActivity extends AppCompatActivity {
                         db.collection("helpers").document(helperId)
                                 .update("jobDetails", details)
                                 .addOnSuccessListener(aVoid -> {
+                                    loader.dismiss();
                                     Toast.makeText(this, "Feedback submitted successfully",
                                             Toast.LENGTH_SHORT).show();
                                     currentBooking.setRatingGiven(true);
                                     handleFeedbackVisibility();
-                                });
+                                })
+                                .addOnFailureListener(e -> loader.dismiss());
+                    } else {
+                        loader.dismiss();
                     }
-                });
+                })
+                .addOnFailureListener(e -> loader.dismiss());
     }
 
     @NonNull
@@ -436,6 +459,7 @@ public class BookingDetailActivity extends AppCompatActivity {
     private void updateBookingStatus(String newStatus) {
         String uid = mAuth.getUid();
         
+        loader.show();
         if (newStatus.equals(BookingStatus.CONFIRMED.getValue())) {
             db.collection("bookings").document(bookingId)
                     .update("status", newStatus, "helperId", uid)
@@ -445,18 +469,22 @@ public class BookingDetailActivity extends AppCompatActivity {
                         displayBookingData();
                         fetchHelperDetails(uid);
                         Toast.makeText(this, "Booking Confirmed", Toast.LENGTH_SHORT).show();
-                    });
+                        loader.dismiss();
+                    })
+                    .addOnFailureListener(e -> loader.dismiss());
         } else {
             db.collection("bookings").document(bookingId)
                     .update("status", newStatus)
                     .addOnSuccessListener(aVoid -> {
                         currentBooking.setStatus(newStatus);
                         displayBookingData();
+                        loader.dismiss();
                         if (newStatus.equals(BookingStatus.CANCELLED.getValue())) {
                             Toast.makeText(this, "Booking Cancelled", Toast.LENGTH_SHORT).show();
                             finish();
                         }
-                    });
+                    })
+                    .addOnFailureListener(e -> loader.dismiss());
         }
     }
 
@@ -484,10 +512,7 @@ public class BookingDetailActivity extends AppCompatActivity {
                             binding.locationValue.setText(address.getAddressLine());
                             viewLocation(customer);
                         }
-                        Glide.with(this)
-                                .load(customer.getProfileImage())
-                                .placeholder(R.drawable.profile_placeholder)
-                                .into(binding.customerProfileImage);
+                        Glide.with(this).load(customer.getProfileImage()).placeholder(R.drawable.profile_placeholder).into(binding.customerProfileImage);
                     }
                 });
     }
@@ -515,11 +540,10 @@ public class BookingDetailActivity extends AppCompatActivity {
                         helperPhone = helper.getPhone();
                         binding.helperName.setText(helper.getName());
                         binding.helperRole.setText("Service Helper");
-                        Glide.with(this)
-                                .load(helper.getProfileImage())
-                                .placeholder(R.drawable.profile_placeholder)
-                                .into(binding.helperProfileImage);
+                        Glide.with(this).load(helper.getProfileImage()).placeholder(R.drawable.profile_placeholder).into(binding.helperProfileImage);
                     }
-                });
+                    loader.dismiss();
+                })
+                .addOnFailureListener(e -> loader.dismiss());
     }
 }

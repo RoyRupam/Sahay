@@ -21,6 +21,7 @@ import com.example.sahay.databinding.ActivityBookingHistoryBinding;
 import com.example.sahay.models.BookingModel;
 import com.example.sahay.models.CompletedBooking;
 import com.example.sahay.utils.BookingStatus;
+import com.example.sahay.utils.LoadingDialog;
 import com.google.android.material.chip.Chip;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -41,6 +42,7 @@ public class BookingHistoryActivity extends AppCompatActivity {
     private List<CompletedBooking> allBookingsList = new ArrayList<>();
     private List<CompletedBooking> filteredList = new ArrayList<>();
     private CompletedBookingAdapter adapter;
+    private LoadingDialog loader;
     
     private String currentTimeFilter = "all"; // all, today, week, month
     private boolean searchByService = false;
@@ -55,6 +57,7 @@ public class BookingHistoryActivity extends AppCompatActivity {
 
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
+        loader = new LoadingDialog(this);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -150,6 +153,7 @@ public class BookingHistoryActivity extends AppCompatActivity {
         String uid = mAuth.getUid();
         if (uid == null) return;
 
+        loader.show();
         db.collection("users").document(uid).get()
                 .addOnSuccessListener(documentSnapshot -> {
                     if (documentSnapshot.exists()) {
@@ -161,8 +165,11 @@ public class BookingHistoryActivity extends AppCompatActivity {
                         }
                         updateSearchHint();
                         fetchCompletedBookings(uid);
+                    } else {
+                        loader.dismiss();
                     }
-                });
+                })
+                .addOnFailureListener(e -> loader.dismiss());
     }
 
     private void fetchCompletedBookings(String uid) {
@@ -179,6 +186,7 @@ public class BookingHistoryActivity extends AppCompatActivity {
                     int platformFee = 15;
                     if (queryDocumentSnapshots.isEmpty()) {
                         binding.totalAmountValue.setText("₹0");
+                        loader.dismiss();
                         applyFilters();
                         return;
                     }
@@ -196,6 +204,7 @@ public class BookingHistoryActivity extends AppCompatActivity {
                     binding.totalAmountValue.setText(String.format(Locale.getDefault(), "₹%.0f", totalAmount));
                 })
                 .addOnFailureListener(e -> {
+                    loader.dismiss();
                     Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
@@ -238,6 +247,7 @@ public class BookingHistoryActivity extends AppCompatActivity {
         if (processed[0] == total) {
             allBookingsList.sort((a, b) ->
                     b.getCompletionDate().compareTo(a.getCompletionDate()));
+            loader.dismiss();
             applyFilters();
         }
     }

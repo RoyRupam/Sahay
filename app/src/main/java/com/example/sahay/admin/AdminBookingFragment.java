@@ -20,6 +20,7 @@ import com.example.sahay.databinding.FragmentAdminBookingBinding;
 import com.example.sahay.models.BookingModel;
 import com.example.sahay.models.CompletedBooking;
 import com.example.sahay.utils.BookingStatus;
+import com.example.sahay.utils.LoadingDialog;
 import com.google.android.material.chip.Chip;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
@@ -40,12 +41,14 @@ public class AdminBookingFragment extends Fragment {
     private String currentTimeFilter = "all"; // all, today, week, month
     private boolean searchByService = false;
     private String currentSearchQuery = "";
+    private LoadingDialog loader;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         binding = FragmentAdminBookingBinding.inflate(inflater, container, false);
         db = FirebaseFirestore.getInstance();
+        loader = new LoadingDialog(requireContext());
         return binding.getRoot();
     }
 
@@ -126,15 +129,20 @@ public class AdminBookingFragment extends Fragment {
     }
 
     private void fetchCompletedBookings() {
+        loader.show();
         db.collection("bookings")
                 .whereEqualTo("status", BookingStatus.COMPLETED.getValue())
                 .orderBy("endTime", Query.Direction.DESCENDING)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-                    if (binding == null) return;
+                    if (binding == null) {
+                        loader.dismiss();
+                        return;
+                    }
                     allBookingsList.clear();
                     
                     if (queryDocumentSnapshots.isEmpty()) {
+                        loader.dismiss();
                         applyFilters();
                         return;
                     }
@@ -148,6 +156,7 @@ public class AdminBookingFragment extends Fragment {
                     }
                 })
                 .addOnFailureListener(e -> {
+                    loader.dismiss();
                     if (getContext() != null) {
                         Toast.makeText(getContext(), "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
@@ -192,6 +201,7 @@ public class AdminBookingFragment extends Fragment {
         if (processed[0] == total) {
             allBookingsList.sort((a, b) ->
                     b.getCompletionDate().compareTo(a.getCompletionDate()));
+            loader.dismiss();
             applyFilters();
         }
     }

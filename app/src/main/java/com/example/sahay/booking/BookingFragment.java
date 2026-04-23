@@ -22,6 +22,7 @@ import com.example.sahay.models.CustomerModel;
 import com.example.sahay.models.HelperModel;
 import com.example.sahay.models.ServiceModel;
 import com.example.sahay.utils.BookingStatus;
+import com.example.sahay.utils.LoadingDialog;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.GeoPoint;
@@ -41,6 +42,7 @@ public class BookingFragment extends Fragment {
     private FirebaseAuth mAuth;
     private String currentFilterStatus = BookingStatus.PENDING.getValue();
     private String userRole = null;
+    private LoadingDialog loader;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -48,6 +50,7 @@ public class BookingFragment extends Fragment {
         binding = FragmentBookingBinding.inflate(inflater, container, false);
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
+        loader = new LoadingDialog(requireContext());
         
         setupRecyclerView();
         setupTabs();
@@ -76,6 +79,8 @@ public class BookingFragment extends Fragment {
     }
 
     private void selectTab(TextView selected, String status, String label) {
+        if (selected.isSelected()) return;
+
         binding.tabRequested.setSelected(false);
         binding.tabUpcoming.setSelected(false);
         binding.tabCompleted.setSelected(false);
@@ -96,6 +101,7 @@ public class BookingFragment extends Fragment {
     private void fetchUserRoleAndBookings() {
         if (mAuth.getCurrentUser() == null) return;
 
+        loader.show();
         String uid = mAuth.getCurrentUser().getUid();
 
         db.collection("users").document(uid).get()
@@ -105,10 +111,12 @@ public class BookingFragment extends Fragment {
                         adapter.setUserRole(userRole);
                         fetchBookings();
                     } else {
+                        loader.dismiss();
                         Toast.makeText(getContext(), "User profile not found", Toast.LENGTH_SHORT).show();
                     }
                 })
                 .addOnFailureListener(e -> {
+                    loader.dismiss();
                     Toast.makeText(getContext(), "Error fetching role: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
@@ -116,6 +124,7 @@ public class BookingFragment extends Fragment {
     private void fetchBookings() {
         if (mAuth.getCurrentUser() == null || userRole == null) return;
 
+        loader.show();
         String userId = mAuth.getCurrentUser().getUid();
 
         if (userRole.equals("helper") && currentFilterStatus.equals(BookingStatus.PENDING.getValue())) {
@@ -130,6 +139,8 @@ public class BookingFragment extends Fragment {
         bookingList.clear();
 
         if(currentFilterStatus.equals(BookingStatus.CONFIRMED.getValue())) {
+            final int[] queriesDone = {0};
+            // Query for ACTIVE status
             db.collection("bookings")
                     .whereEqualTo(idField, userId)
                     .whereEqualTo("status", BookingStatus.ACTIVE.getValue())
@@ -140,24 +151,41 @@ public class BookingFragment extends Fragment {
                             for (QueryDocumentSnapshot document : task.getResult()) {
                                 bookingList.add(document.toObject(BookingModel.class));
                             }
-                            updateUI();
                         }
+                        queriesDone[0]++;
+                        if (queriesDone[0] == 2) updateUI();
                     });
-        }
 
-        db.collection("bookings")
-                .whereEqualTo(idField, userId)
-                .whereEqualTo("status", currentFilterStatus)
-                .orderBy("createdAt", Query.Direction.DESCENDING)
-                .get()
-                .addOnCompleteListener(task -> {
-                    if (isAdded() && task.isSuccessful()) {
-                        for (QueryDocumentSnapshot document : task.getResult()) {
-                            bookingList.add(document.toObject(BookingModel.class));
+            // Query for CONFIRMED status
+            db.collection("bookings")
+                    .whereEqualTo(idField, userId)
+                    .whereEqualTo("status", currentFilterStatus)
+                    .orderBy("createdAt", Query.Direction.DESCENDING)
+                    .get()
+                    .addOnCompleteListener(task -> {
+                        if (isAdded() && task.isSuccessful()) {
+                            for (QueryDocumentSnapshot document : task.getResult()) {
+                                bookingList.add(document.toObject(BookingModel.class));
+                            }
+                        }
+                        queriesDone[0]++;
+                        if (queriesDone[0] == 2) updateUI();
+                    });
+        } else {
+            db.collection("bookings")
+                    .whereEqualTo(idField, userId)
+                    .whereEqualTo("status", currentFilterStatus)
+                    .orderBy("createdAt", Query.Direction.DESCENDING)
+                    .get()
+                    .addOnCompleteListener(task -> {
+                        if (isAdded() && task.isSuccessful()) {
+                            for (QueryDocumentSnapshot document : task.getResult()) {
+                                bookingList.add(document.toObject(BookingModel.class));
+                            }
                         }
                         updateUI();
-                    }
-                });
+                    });
+        }
     }
 
     private void fetchAvailableRequestsForHelper(String helperId) {
@@ -165,7 +193,7 @@ public class BookingFragment extends Fragment {
                 .addOnSuccessListener(helperDoc -> {
                     HelperModel helper = helperDoc.toObject(HelperModel.class);
                     if (helper == null) {
-                        // Add progress bar
+                        loader.dismiss();
                         return;
                     }
                     db.collection("bookings")
@@ -173,6 +201,11 @@ public class BookingFragment extends Fragment {
                             .orderBy("createdAt", Query.Direction.DESCENDING)
                             .get()
                             .addOnCompleteListener(task -> {
+                                if (!isAdded() || !task.isSuccessful()) {
+                                    loader.dismiss();
+                                    return;
+                                }
+
                                 SharedPreferences prefs = requireContext().getSharedPreferences("SahayPrefs",
                                         Context.MODE_PRIVATE);
                                 Set<String> rejectedIds = prefs.getStringSet("rejected_booking_ids", new HashSet<>());
@@ -188,12 +221,12 @@ public class BookingFragment extends Fragment {
                                         !bookingModel.getHelperId().equals(helperId));
                                 filterAndAddBookings(helper, allPending);
                             });
-                });
+                })
+                .addOnFailureListener(e -> loader.dismiss());
     }
 
     private void filterAndAddBookings(HelperModel helper, List<BookingModel> pendingBookings) {
         if (pendingBookings.isEmpty()) {
-            // Add progress bar
             updateUI();
             return;
         }
@@ -235,30 +268,34 @@ public class BookingFragment extends Fragment {
                                             }
                                         }
                                         checkCompletion(processedCount, pendingBookings.size());
-                                    });
+                                    })
+                                    .addOnFailureListener(e -> checkCompletion(processedCount, pendingBookings.size()));
                         } else {
                             checkCompletion(processedCount, pendingBookings.size());
                         }
-                    });
+                    })
+                    .addOnFailureListener(e -> checkCompletion(processedCount, pendingBookings.size()));
         }
     }
 
     private void checkCompletion(int[] count, int total) {
         count[0]++;
         if (count[0] == total) {
-            // Add progress bar
             updateUI();
         }
     }
 
     private void updateUI() {
-        adapter.notifyDataSetChanged();
-        if (bookingList.isEmpty()) {
-            binding.noBookingText.setVisibility(View.VISIBLE);
-            binding.infoBanner.setVisibility(View.GONE);
-        } else {
-            binding.noBookingText.setVisibility(View.GONE);
+        if (isAdded()) {
+            adapter.notifyDataSetChanged();
+            if (bookingList.isEmpty()) {
+                binding.noBookingText.setVisibility(View.VISIBLE);
+                binding.infoBanner.setVisibility(View.GONE);
+            } else {
+                binding.noBookingText.setVisibility(View.GONE);
+            }
         }
+        loader.dismiss();
     }
 
     @Override
