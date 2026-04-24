@@ -36,6 +36,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -263,7 +264,6 @@ public class CustomerHomeFragment extends Fragment {
     private void fetchHelpersFromFirestore() {
         db.collection("helpers")
                 .whereEqualTo("status", UserStatus.APPROVED.getValue())
-                .orderBy("createdAt", Query.Direction.DESCENDING)
                 .get()
                 .addOnCompleteListener(task -> {
                     if (binding == null) {
@@ -276,6 +276,12 @@ public class CustomerHomeFragment extends Fragment {
                             HelperModel helper = document.toObject(HelperModel.class);
                             helpersList.add(helper);
                         }
+                        // Sort by averageRating descending
+                        helpersList.sort((h1, h2) -> {
+                            double r1 = (h1.getJobDetails() != null) ? h1.getJobDetails().getRatingAverage() : 0.0;
+                            double r2 = (h2.getJobDetails() != null) ? h2.getJobDetails().getRatingAverage() : 0.0;
+                            return Double.compare(r2, r1);
+                        });
                         helperAdapter.notifyDataSetChanged();
                     } else {
                         if (getContext() != null) {
