@@ -38,7 +38,6 @@
             android:id="@+id/helper_specialty"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Cook • "
             android:textSize="14sp"
             app:layout_constraintStart_toStartOf="@id/helper_name"
             app:layout_constraintTop_toBottomOf="@id/helper_name" />
