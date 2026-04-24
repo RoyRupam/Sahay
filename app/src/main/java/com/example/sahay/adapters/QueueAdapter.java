@@ -45,7 +45,8 @@ public class QueueAdapter extends RecyclerView.Adapter<QueueAdapter.ViewHolder> 
         if (helper.getJobDetails() != null) {
             String specialty = (helper.getJobDetails().getWorkType() != null && !helper.getJobDetails().getWorkType().isEmpty()) 
                 ? helper.getJobDetails().getWorkType().get(0) : "General";
-            holder.binding.helperExperience.setText(specialty + " • " + helper.getJobDetails().getExperience() + " years exp");
+            holder.binding.helperSpecialty.setText(specialty + " • ");
+            holder.binding.helperExperience.setText(helper.getJobDetails().getExperience() + " years exp");
         }
 
         Glide.with(holder.itemView.getContext())
